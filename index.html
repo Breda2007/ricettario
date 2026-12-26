@@ -1,0 +1,3978 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#00994c" />
+  <meta name="description" content="Ricettario personale interattivo per Bimby TM6 con 87 ricette, passaggi a schede, timer integrato e ricalcolo porzioni." />
+  <meta property="og:title" content="🍲 Il Mio Ricettario TM6" />
+  <meta property="og:description" content="87 ricette per Bimby TM6 con passaggi a schede, quadranti Tempo/Temp/Velocità, timer acustico e ricalcolo porzioni." />
+  <meta property="og:type" content="website" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Ricettario TM6" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Il%20Mio%20Ricettario%20TM6%22%2C%22short_name%22%3A%22Ricettario%20TM6%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f4f6f4%22%2C%22theme_color%22%3A%22%2300994c%22%7D" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2300994c'/%3E%3Ctext x='50' y='67' font-size='54' text-anchor='middle'%3E🍲%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2300994c'/%3E%3Ctext x='50' y='67' font-size='54' text-anchor='middle'%3E🍲%3C/text%3E%3C/svg%3E" />
+  <title>Il Mio Ricettario TM6</title>
+  <style>
+    :root {
+      --bg: #f4f6f4;
+      --card: #ffffff;
+      --card-soft: #f8faf9;
+      --primary: #00994c;
+      --primary-dark: #007a3d;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #e4e7eb;
+      --badge-bg: #eef7f1;
+      --badge-temp: #fff3e6;
+      --badge-temp-txt: #b45309;
+      --badge-rev: #eff6ff;
+      --badge-rev-txt: #1d4ed8;
+      --oven-bg: #fff7ed;
+      --oven-border: #ea580c;
+      --oven-txt: #9a3412;
+      --note-bg: #fffbeb;
+      --note-border: #f59e0b;
+      --input-bg: #ffffff;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #121514;
+      --card: #1b201e;
+      --card-soft: #222926;
+      --primary: #10b968;
+      --primary-dark: #34d389;
+      --text: #f1f5f3;
+      --muted: #9aa8a1;
+      --border: #2e3733;
+      --badge-bg: #163024;
+      --badge-temp: #332211;
+      --badge-temp-txt: #fbbf24;
+      --badge-rev: #172554;
+      --badge-rev-txt: #93c5fd;
+      --oven-bg: #2f1b10;
+      --oven-border: #f97316;
+      --oven-txt: #fdba74;
+      --note-bg: #2b2412;
+      --note-border: #d97706;
+      --input-bg: #222926;
+      --danger: #f87171;
+      --danger-bg: #3b1414;
+      --shadow: 0 2px 10px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      padding-bottom: 56px; transition: background 0.2s, color 0.2s;
+    }
+    header {
+      background: var(--primary); color: #fff; padding: 12px 16px;
+      position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+    }
+    [data-theme="dark"] header {
+      background: #0d6e3f;
+    }
+    .header-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px;
+    }
+    .header-row h1 { margin: 0; font-size: 1.08rem; letter-spacing: -0.2px; }
+    .header-actions {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .recipe-select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; margin-top: 8px;
+      border: 1px solid rgba(255,255,255,0.35); background: var(--card);
+      color: var(--text); font-size: 0.94rem; font-weight: 600;
+    }
+    .recipe-select.hidden { display: none; }
+    .catalog-btn {
+      background: rgba(255,255,255,0.18); color: #fff;
+      border: 1px solid rgba(255,255,255,0.4); border-radius: 9px;
+      padding: 7px 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      white-space: nowrap;
+    }
+    .catalog-btn.highlight {
+      background: #ffffff; color: #007a3d; border-color: #ffffff;
+    }
+    .icon-btn {
+      background: rgba(255,255,255,0.18); color: #fff;
+      border: 1px solid rgba(255,255,255,0.4); border-radius: 9px;
+      width: 34px; height: 34px; display: inline-flex; align-items: center;
+      justify-content: center; font-size: 1rem; cursor: pointer;
+    }
+    .filter-panel {
+      margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .search-sort-row {
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1; min-width: 200px; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--input-bg);
+      font-size: 0.95rem; color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    .search-input:focus {
+      outline: none; border-color: var(--primary);
+    }
+    .sort-select {
+      padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--input-bg);
+      color: var(--text); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; box-shadow: var(--shadow);
+    }
+    .category-chips {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+    .chip {
+      white-space: nowrap; padding: 7px 13px; border-radius: 20px;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--text); font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .chip.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .results-count {
+      font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+    .cat-tag {
+      display: inline-block; font-size: 0.7rem; font-weight: 700;
+      color: var(--primary-dark); background: var(--badge-bg);
+      padding: 2px 8px; border-radius: 6px; width: fit-content; margin-bottom: 2px;
+    }
+    .custom-badge {
+      display: inline-block; font-size: 0.68rem; font-weight: 700;
+      color: var(--badge-rev-txt); background: var(--badge-rev);
+      padding: 2px 7px; border-radius: 6px; margin-left: 4px;
+    }
+    .catalog-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+      gap: 12px;
+    }
+    .recipe-preview-card {
+      background: var(--card); border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+      cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: flex; flex-direction: column; position: relative;
+    }
+    .recipe-preview-card:hover {
+      transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+    }
+    .recipe-preview-thumb {
+      width: 100%; height: 96px; display: flex; align-items: center;
+      justify-content: center; font-size: 2.5rem; position: relative;
+    }
+    .fav-btn {
+      position: absolute; top: 8px; right: 8px;
+      width: 32px; height: 32px; border-radius: 50%;
+      border: none; background: rgba(255,255,255,0.88);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+      transition: transform 0.12s ease;
+    }
+    .fav-btn:active { transform: scale(1.18); }
+    .recipe-preview-body {
+      padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .recipe-preview-title {
+      font-size: 0.92rem; font-weight: 700; color: var(--text); line-height: 1.25;
+    }
+    .recipe-preview-meta {
+      font-size: 0.78rem; color: var(--muted);
+    }
+    .hero-banner {
+      width: 100%; min-height: 92px; border-radius: 12px; margin-bottom: 14px;
+      padding: 14px 16px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; position: relative;
+    }
+    .hero-banner-left {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .hero-banner-icon {
+      font-size: 2.8rem; line-height: 1;
+    }
+    .hero-banner-badges {
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .hero-cat-pill {
+      display: inline-block; font-size: 0.75rem; font-weight: 700;
+      background: rgba(255,255,255,0.88); color: #1f2933;
+      padding: 3px 9px; border-radius: 20px; width: fit-content;
+    }
+    .hero-fav-btn {
+      width: 40px; height: 40px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.9); font-size: 1.25rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12); flex-shrink: 0;
+    }
+    main { max-width: 720px; margin: 16px auto; padding: 0 14px; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 18px;
+      box-shadow: var(--shadow); margin-bottom: 16px; border: 1px solid var(--border);
+    }
+    .recipe-title { margin: 0 0 8px; font-size: 1.4rem; line-height: 1.25; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px 14px; font-size: 0.87rem; color: var(--muted); margin-bottom: 10px; }
+    .servings {
+      display: flex; align-items: center; gap: 8px; margin-top: 10px;
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .servings button {
+      width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--card-soft); color: var(--text); font-size: 1.1rem;
+      font-weight: bold; cursor: pointer;
+    }
+    .card-header-flex {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .card-header-flex h2 { margin: 0; }
+    .card-header-actions {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .mini-btn {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-soft); color: var(--text); font-size: 0.8rem;
+      font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .mini-btn.danger {
+      color: var(--danger); border-color: var(--danger); background: var(--danger-bg);
+    }
+    h2 { font-size: 1.08rem; margin: 0 0 12px; color: var(--primary-dark); }
+    ul.ingredients { list-style: none; padding: 0; margin: 0; }
+    ul.ingredients li {
+      border-bottom: 1px solid var(--border);
+    }
+    ul.ingredients li:last-child { border-bottom: none; }
+    .ing-label {
+      display: flex; align-items: center; gap: 12px; padding: 11px 4px;
+      cursor: pointer; font-size: 0.96rem; min-height: 44px; user-select: none;
+    }
+    .ing-label input[type="checkbox"] {
+      width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0;
+      cursor: pointer;
+    }
+    ul.ingredients li.done span { text-decoration: line-through; color: var(--muted); }
+    .step {
+      padding: 14px; border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 10px; background: var(--card-soft); transition: background 0.15s;
+    }
+    .step.done { opacity: 0.6; }
+    .step-header { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+    .step-num {
+      min-width: 26px; height: 26px; border-radius: 50%; background: var(--primary);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: bold; margin-top: 2px;
+    }
+    .step-text { line-height: 1.48; font-size: 0.96rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-left: 36px; }
+    .badge {
+      padding: 4px 10px; border-radius: 6px; font-size: 0.82rem; font-weight: 600;
+      background: var(--badge-bg); color: var(--primary-dark);
+    }
+    .badge.temp { background: var(--badge-temp); color: var(--badge-temp-txt); }
+    .badge.rev { background: var(--badge-rev); color: var(--badge-rev-txt); }
+    .badge.oven { background: var(--oven-bg); color: var(--oven-txt); border: 1px solid var(--oven-border); }
+    .note-box {
+      background: var(--note-bg); border-left: 4px solid var(--note-border);
+      padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; margin-top: 14px;
+    }
+    .user-note-area {
+      width: 100%; min-height: 82px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
+      font-size: 0.92rem; resize: vertical; line-height: 1.45;
+    }
+    .user-note-area:focus { outline: none; border-color: var(--primary); }
+    .user-note-status {
+      font-size: 0.78rem; color: var(--muted); margin-top: 6px; text-align: right;
+    }
+    .step-progress-bar {
+      width: 100%; height: 6px; background: var(--border); border-radius: 4px;
+      overflow: hidden; margin-bottom: 12px;
+    }
+    .step-progress-fill {
+      height: 100%; background: var(--primary); transition: width 0.25s ease;
+    }
+    .step-counter {
+      font-size: 0.86rem; color: var(--muted); font-weight: 600;
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .step-card-active {
+      border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+      background: var(--card-soft); min-height: 150px; display: flex; flex-direction: column;
+      justify-content: space-between;
+    }
+    .step-card-active .step-text {
+      font-size: 1.1rem; line-height: 1.52; color: var(--text);
+    }
+    .tm6-dials {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 16px;
+    }
+    .tm6-dial {
+      border: 1.5px solid var(--primary); border-radius: 12px;
+      padding: 10px 6px; text-align: center; background: var(--badge-bg);
+    }
+    .tm6-dial.temp-box {
+      border-color: #d97706; background: var(--badge-temp);
+    }
+    .tm6-dial.rev-box {
+      border-color: #2563eb; background: var(--badge-rev);
+    }
+    .tm6-dial-label {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px;
+      color: var(--muted); font-weight: 700; margin-bottom: 4px;
+    }
+    .tm6-dial-val {
+      font-size: 1.02rem; font-weight: 800; color: var(--text);
+    }
+    .rev-legend {
+      font-size: 0.78rem; color: var(--badge-rev-txt); margin-top: 8px; font-weight: 600;
+    }
+    .oven-box {
+      margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+      border: 1.5px solid var(--oven-border); background: var(--oven-bg);
+      color: var(--oven-txt); font-weight: 700; font-size: 0.94rem;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .timer-btn {
+      width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+      border: 1.5px solid var(--primary); background: var(--card); color: var(--primary-dark);
+      font-size: 0.96rem; font-weight: 700; cursor: pointer;
+    }
+    .timer-btn.running {
+      background: var(--badge-temp); border-color: #d97706; color: var(--badge-temp-txt);
+    }
+    .timer-btn.done {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .utility-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;
+    }
+    .utility-btn {
+      padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 0.88rem; font-weight: 600;
+      cursor: pointer;
+    }
+    .utility-btn.active {
+      background: var(--badge-bg); border-color: var(--primary); color: var(--primary-dark);
+    }
+    .step-card-active .badges {
+      padding-left: 0; margin-top: 12px;
+    }
+    .step-card-active .badge {
+      font-size: 0.84rem; padding: 5px 10px;
+    }
+    .servings-hint {
+      font-size: 0.79rem; color: var(--muted); margin-top: 8px; line-height: 1.35;
+    }
+    .step-nav {
+      display: flex; gap: 10px; margin-top: 14px;
+    }
+    .step-nav button {
+      flex: 1; padding: 13px 16px; border-radius: 10px; font-size: 0.96rem;
+      font-weight: 700; cursor: pointer; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); transition: background 0.15s;
+    }
+    .step-nav button.primary {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .step-nav button.primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .step-nav button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .view-toggle {
+      font-size: 0.82rem; background: none; border: none; color: var(--primary-dark);
+      cursor: pointer; text-decoration: underline; padding: 0; font-weight: 600;
+    }
+    .completion-banner {
+      margin-top: 14px; padding: 16px; border-radius: 12px;
+      background: var(--badge-bg); border: 1.5px solid var(--primary);
+      text-align: center;
+    }
+    .completion-banner h3 { margin: 0 0 6px; color: var(--primary-dark); font-size: 1.1rem; }
+    .completion-banner p { margin: 0 0 12px; font-size: 0.9rem; color: var(--text); }
+    .completion-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    /* Modal Aggiungi / Importa */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      display: none; align-items: flex-start; justify-content: center;
+      padding: 16px; overflow-y: auto; z-index: 40;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 620px; background: var(--card); color: var(--text);
+      border-radius: 16px; padding: 20px; margin: 12px auto;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.3); border: 1px solid var(--border);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .modal-header h2 { margin: 0; font-size: 1.15rem; }
+    .close-modal {
+      background: none; border: none; font-size: 1.4rem; cursor: pointer;
+      color: var(--muted); padding: 2px 8px;
+    }
+    .import-tip {
+      background: var(--badge-bg); border-radius: 10px; padding: 10px 12px;
+      font-size: 0.84rem; line-height: 1.45; margin-bottom: 14px; color: var(--text);
+    }
+    .import-tip a {
+      color: var(--primary-dark); font-weight: 700;
+    }
+    .form-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;
+    }
+    .form-group {
+      display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px;
+    }
+    .form-group label {
+      font-size: 0.82rem; font-weight: 700; color: var(--muted);
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 9px 11px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
+      font-size: 0.92rem;
+    }
+    .form-group textarea {
+      min-height: 92px; resize: vertical; line-height: 1.45;
+    }
+    .form-actions {
+      display: flex; gap: 10px; margin-top: 12px;
+    }
+    .btn-primary {
+      flex: 1; padding: 12px 16px; border-radius: 10px; border: none;
+      background: var(--primary); color: #fff; font-weight: 700; font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-soft); color: var(--text); font-weight: 600; font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .backup-section {
+      margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .backup-section h3 {
+      margin: 0 0 8px; font-size: 0.95rem; color: var(--primary-dark);
+    }
+    .backup-actions {
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #1f2933; color: #fff; padding: 10px 18px; border-radius: 24px;
+      font-size: 0.88rem; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: all 0.25s ease; z-index: 50; box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 480px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <h1>🍲 Ricettario TM6</h1>
+      <div class="header-actions">
+        <button class="catalog-btn highlight" onclick="openImportModal()" title="Importa o aggiungi ricetta">➕ Importa</button>
+        <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Cambia tema">🌙</button>
+        <button class="catalog-btn" id="catalogToggleBtn" onclick="toggleCatalogView()">Apri ricetta</button>
+      </div>
+    </div>
+    <select class="recipe-select hidden" id="recipeSelect" onchange="selectRecipe(Number(this.value))"></select>
+  </header>
+  <main id="content"></main>
+
+  <!-- Modal Aggiungi / Importa Ricetta + Backup -->
+  <div id="importModal" class="modal-backdrop" onclick="if(event.target === this) closeImportModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>➕ Importa o Aggiungi Ricetta</h2>
+        <button class="close-modal" onclick="closeImportModal()" title="Chiudi">×</button>
+      </div>
+      <div class="import-tip">
+        <strong>Come importare da ricetteperbimby.it:</strong> apri una ricetta su
+        <a href="https://www.ricetteperbimby.it/" target="_blank" rel="noopener noreferrer">ricetteperbimby.it ↗</a>,
+        copia l'elenco degli ingredienti e i passaggi e incollali qui sotto. L'app riconosce automaticamente <strong>quantità</strong> e <strong>parametri TM6</strong> (es. <em>10 min. 100° antiorario vel. 1</em>, <em>Spiga</em>, <em>Varoma</em>, <em>Forno</em>).
+      </div>
+      <form id="addRecipeForm" onsubmit="handleAddRecipe(event)">
+        <div class="form-group">
+          <label for="fTitle">Titolo della ricetta *</label>
+          <input type="text" id="fTitle" required placeholder="Es. Risotto alla crema di scampi" />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fCategory">Categoria</label>
+            <select id="fCategory">
+              <option value="Primi">Primi</option>
+              <option value="Pesce">Pesce</option>
+              <option value="Carne">Carne</option>
+              <option value="Zuppe e Vellutate">Zuppe e Vellutate</option>
+              <option value="Contorni">Contorni</option>
+              <option value="Lievitati">Lievitati</option>
+              <option value="Dolci">Dolci</option>
+              <option value="Dolci al cucchiaio">Dolci al cucchiaio</option>
+              <option value="Basi e Salse">Basi e Salse</option>
+              <option value="Bevande">Bevande</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fTotal">Tempo totale</label>
+            <input type="text" id="fTotal" value="30 min" placeholder="Es. 35 min" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fServings">Porzioni base</label>
+            <input type="number" id="fServings" min="1" value="4" />
+          </div>
+          <div class="form-group">
+            <label for="fUnit">Unità porzioni</label>
+            <input type="text" id="fUnit" value="porzioni" placeholder="porzioni, pezzi, fette..." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fIngredients">Ingredienti (uno per riga) *</label>
+          <textarea id="fIngredients" required placeholder="320 g di riso Carnaroli&#10;50 g di cipolla&#10;700 g di acqua&#10;1 cucchiaino di sale"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="fSteps">Preparazione (un passaggio per riga) *</label>
+          <textarea id="fSteps" required placeholder="Mettere la cipolla nel boccale e tritare 5 sec. vel. 5.&#10;Aggiungere l'olio e insaporire 3 min. 120° vel. 1.&#10;Unire il riso e cuocere 14 min. 100° antiorario vel. 1."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="fTip">Consiglio / Fonte (opzionale)</label>
+          <input type="text" id="fTip" placeholder="Es. Tratta da ricetteperbimby.it" />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="closeImportModal()">Annulla</button>
+          <button type="submit" class="btn-primary">💾 Salva nel Ricettario</button>
+        </div>
+      </form>
+
+      <div class="backup-section">
+        <h3>📦 Backup e Condivisione</h3>
+        <div class="backup-actions">
+          <button type="button" class="mini-btn" onclick="shareAppLink()">🔗 Condividi link app</button>
+          <button type="button" class="mini-btn" onclick="exportBackupJSON()">📤 Esporta ricette e note (JSON)</button>
+          <button type="button" class="mini-btn" onclick="document.getElementById('importJsonInput').click()">📥 Importa backup (JSON)</button>
+          <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const builtInRecipes = [
+      {
+        id: "risotto",
+        category: "Primi",
+        title: "Risotto al Parmigiano Reggiano",
+        prep: "10 min",
+        total: "35 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "463 kcal / porzione",
+        tools: "Risottiera",
+        ingredients: [
+          { qty: 80, unit: "g", name: "Parmigiano Reggiano (24 mesi), a pezzi" },
+          { qty: 60, unit: "g", name: "cipolla, a pezzi" },
+          { qty: 60, unit: "g", name: "burro, a pezzi" },
+          { qty: 320, unit: "g", name: "riso per risotto (Carnaroli/Arborio, cottura 17-18 min)" },
+          { qty: 70, unit: "g", name: "vino bianco secco" },
+          { qty: 700, unit: "g", name: "acqua" },
+          { qty: 1, unit: "cucchiaino", name: "sale (oppure dado per brodo di carne)" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale il Parmigiano Reggiano e grattugiare. Trasferire in una ciotola e tenere da parte.", badges: ["15 sec", "Vel. 10"] },
+          { text: "Mettere nel boccale la cipolla e tritare. Riunire sul fondo con la spatola.", badges: ["5 sec", "Vel. 5"] },
+          { text: "Aggiungere 30 g di burro e insaporire con il cestello al posto del misurino.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Unire il riso e tostare senza misurino.", badges: ["3 min", "120°C", "Antiorario", "Vel. 1"] },
+          { text: "Aggiungere il vino e sfumare senza misurino.", badges: ["1 min", "100°C", "Antiorario", "Vel. 1"] },
+          { text: "Unire l'acqua e il sale, mescolare a fondo con la spatola per smuovere il riso e cuocere con il cestello al posto del misurino.", badges: ["14 min", "100°C", "Antiorario", "Vel. 1"] },
+          { text: "Far riposare il risotto nel boccale per 1 minuto e trasferirlo in una risottiera. Mantecare con il Parmigiano grattugiato e il rimanente burro. Aggiustare di sale e servire subito.", badges: ["Riposo 1 min"] }
+        ],
+        tip: ""
+      },
+      {
+        id: "crescia",
+        category: "Lievitati",
+        title: "Crescia al formaggio",
+        prep: "10 min",
+        total: "3 h 10 min",
+        difficulty: "Media",
+        baseServings: 1,
+        unit: "pezzo",
+        kcal: "372 kcal / porzione",
+        tools: "Ciotola, stampo per panettone, canovaccio, forno, pennello, carta forno, gratella",
+        ingredients: [
+          { qty: 300, unit: "g", name: "farina tipo 00 (+ q.b.)" },
+          { qty: 200, unit: "g", name: "farina manitoba" },
+          { qty: 150, unit: "g", name: "pecorino Romano grattugiato" },
+          { qty: 100, unit: "g", name: "Parmigiano Reggiano grattugiato" },
+          { qty: 20, unit: "g", name: "lievito di birra fresco" },
+          { qty: 100, unit: "g", name: "acqua" },
+          { qty: 5, unit: "g", name: "zucchero" },
+          { qty: 6, unit: "", name: "uova (5 nell'impasto + 1 per spennellare)" },
+          { qty: 50, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 5, unit: "g", name: "sale" },
+          { qty: 2, unit: "g", name: "pepe nero in polvere" },
+          { qty: 50, unit: "g", name: "strutto in pezzetti" },
+          { qty: 100, unit: "g", name: "Emmental a bastoncini (10x1 cm)" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale 200 g di farina 00, la manitoba, il pecorino e il Parmigiano, frullare. Trasferire il mix di polveri in una ciotola e tenere da parte.", badges: ["10 sec", "Vel. 6"] },
+          { text: "Senza lavare il boccale mettere lievito sbriciolato, acqua, zucchero e i restanti 100 g di farina 00, mescolare. Lasciare riposare nel boccale per 30 minuti.", badges: ["1 min", "37°C", "Vel. 2", "Riposo 30 min"] },
+          { text: "Unire il mix di polveri, 5 uova, olio, sale e pepe, impastare.", badges: ["1 min", "Modalità Spiga"] },
+          { text: "Aggiungere lo strutto in pezzetti e 2 cucchiai di farina 00, impastare.", badges: ["3 min", "Modalità Spiga"] },
+          { text: "Compattare l'impasto sul piano infarinato formando una palla. Mettere in uno stampo da panettone e inserire i bastoncini di Emmental lasciandoli fuoriuscire leggermente. Coprire e far lievitare (circa 27°C) fino al raddoppio (~2 ore).", badges: ["Lievitazione ~2 h"] },
+          { text: "Preriscaldare il forno a 150°C.", badges: ["Forno 150°C"] },
+          { text: "Spennellare con l'uovo rimasto sbattuto. Cuocere 30 min a 150°C, poi aumentare a 190°C, coprire con carta forno bagnata e strizzata e cuocere altri 20 min (eventualmente altri 5 min).", badges: ["30 min 150°C", "20 min 190°C"] },
+          { text: "Togliere lo stampo dal forno e lasciare raffreddare completamente su una gratella prima di rimuovere la carta.", badges: [] },
+          { text: "Servire a fette accompagnando con salumi, verdure, formaggi e olive.", badges: [] }
+        ],
+        tip: "Per una cottura più omogenea, prima di infornare versare un bicchiere di acqua in forno caldo per formare vapore."
+      },
+      {
+        id: "castagnole",
+        category: "Dolci",
+        title: "Castagnole (Cecamarini)",
+        prep: "30 min",
+        total: "1 h 5 min",
+        difficulty: "Facile",
+        baseServings: 36,
+        unit: "pezzi",
+        kcal: "164 kcal / pezzo",
+        tools: "Ciotola, pellicola, padella antiaderente, carta assorbente, vassoio, mestolo forato",
+        ingredients: [
+          { qty: 225, unit: "g", name: "zucchero" },
+          { qty: 1, unit: "", name: "limone bio (solo la scorza senza parte bianca)" },
+          { qty: 100, unit: "g", name: "latte" },
+          { qty: 40, unit: "g", name: "limoncello" },
+          { qty: 60, unit: "g", name: "vermouth secco" },
+          { qty: 20, unit: "g", name: "burro morbido, a pezzi" },
+          { qty: 3, unit: "", name: "uova" },
+          { qty: 250, unit: "g", name: "farina manitoba" },
+          { qty: 250, unit: "g", name: "farina tipo 0" },
+          { qty: 16, unit: "g", name: "lievito in polvere per dolci" },
+          { qty: 1, unit: "", name: "stecca di vaniglia (semini estratti)" },
+          { qty: 500, unit: "g", name: "strutto (oppure olio di arachidi per friggere)" },
+          { qty: null, unit: "q.b.", name: "zucchero a velo" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale lo zucchero e la scorza di limone, polverizzare. Riunire sul fondo con la spatola.", badges: ["10 sec", "Vel. 10"] },
+          { text: "Aggiungere uova, latte, limoncello, vermouth e burro, mescolare.", badges: ["10 sec", "Vel. 6"] },
+          { text: "Unire farina manitoba, farina 0, vaniglia e lievito, impastare. Trasferire in una ciotola, coprire con pellicola e lasciare riposare 30 minuti.", badges: ["2 min", "Modalità Spiga", "Riposo 30 min"] },
+          { text: "Sciogliere lo strutto in padella antiaderente. Con due cucchiaini far scivolare porzioni di pastella nello strutto caldo. Friggere poche per volta (2-3 min) e scolare su carta assorbente.", badges: ["Frittura 2-3 min"] },
+          { text: "Servire spolverizzando con zucchero a velo.", badges: [] }
+        ],
+        tip: ""
+      },
+      {
+        id: "castagnole-ricotta",
+        category: "Dolci",
+        title: "Castagnole alla ricotta",
+        prep: "10 min",
+        total: "50 min",
+        difficulty: "Facile",
+        baseServings: 30,
+        unit: "pezzi",
+        kcal: "n.d.",
+        tools: "Pentola per friggere",
+        ingredients: [
+          { qty: 250, unit: "g", name: "farina 00" },
+          { qty: 200, unit: "g", name: "ricotta ben scolata" },
+          { qty: 2, unit: "", name: "uova" },
+          { qty: 60, unit: "g", name: "zucchero" },
+          { qty: 30, unit: "g", name: "burro morbido" },
+          { qty: 1, unit: "", name: "arancia bio (solo la scorza)" },
+          { qty: 1, unit: "cucchiaio", name: "rum" },
+          { qty: 8, unit: "g", name: "lievito per dolci" },
+          { qty: 1, unit: "pizzico", name: "sale" },
+          { qty: null, unit: "", name: "olio di arachidi e zucchero a velo" }
+        ],
+        steps: [
+          { text: "Polverizzare lo zucchero con la scorza d'arancia.", badges: ["10 sec", "Vel. 10"] },
+          { text: "Aggiungere ricotta, uova, burro e rum.", badges: ["20 sec", "Vel. 4"] },
+          { text: "Unire farina, lievito e sale e impastare.", badges: ["90 sec", "Modalità Spiga"] },
+          { text: "Far riposare l'impasto coperto.", badges: ["Riposo 20 min"] },
+          { text: "Sul fornello, friggere poche palline alla volta in olio a 170°C finché sono dorate e cotte al centro.", badges: ["Frittura 3-4 min"] }
+        ],
+        tip: ""
+      },
+      {
+        id: "besciamella",
+        category: "Basi e Salse",
+        title: "Besciamella",
+        prep: "2 min",
+        total: "12 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "190 kcal / porzione",
+        tools: "Nessun accessorio speciale",
+        ingredients: [
+          { qty: 500, unit: "g", name: "latte intero" },
+          { qty: 50, unit: "g", name: "farina tipo 00" },
+          { qty: 50, unit: "g", name: "burro a pezzi" },
+          { qty: 1, unit: "pizzico", name: "noce moscata" },
+          { qty: 0.5, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale tutti gli ingredienti: latte, farina, burro, sale e noce moscata.", badges: [] },
+          { text: "Cuocere fino a ottenere una crema liscia e densa.", badges: ["7 min", "90°C", "Vel. 4"] },
+          { text: "Utilizzare subito oppure trasferire in una ciotola e coprire con pellicola a contatto per evitare che si formi la pellicina.", badges: [] }
+        ],
+        tip: "Se preferisci una besciamella più liquida (es. per lasagne al forno), aumenta il latte di 100 g."
+      },
+      {
+        id: "ragu",
+        category: "Basi e Salse",
+        title: "Ragù alla bolognese",
+        prep: "10 min",
+        total: "1 h 10 min",
+        difficulty: "Facile",
+        baseServings: 6,
+        unit: "porzioni",
+        kcal: "310 kcal / porzione",
+        tools: "Cestello (al posto del misurino)",
+        ingredients: [
+          { qty: 50, unit: "g", name: "sedano a pezzi" },
+          { qty: 50, unit: "g", name: "carota a pezzi" },
+          { qty: 50, unit: "g", name: "cipolla a pezzi" },
+          { qty: 40, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 500, unit: "g", name: "carne macinata mista (manzo e maiale)" },
+          { qty: 100, unit: "g", name: "vino rosso secco" },
+          { qty: 400, unit: "g", name: "passata di pomodoro" },
+          { qty: 1, unit: "cucchiaino", name: "sale" },
+          { qty: 1, unit: "pizzico", name: "pepe nero" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale sedano, carota e cipolla, tritare. Riunire sul fondo con la spatola.", badges: ["5 sec", "Vel. 7"] },
+          { text: "Aggiungere l'olio extravergine di oliva e insaporire.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Unire la carne macinata e sgranarla leggermente con la spatola, poi insaporire.", badges: ["5 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Aggiungere il vino rosso e sfumare senza misurino.", badges: ["2 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Unire passata di pomodoro, sale e pepe. Cuocere con il cestello al posto del misurino per evitare schizzi.", badges: ["45 min", "100°C", "Antiorario", "Vel. Soft"] }
+        ],
+        tip: "Per un ragù ancora più ricco e vellutato, aggiungi 2 cucchiai di latte negli ultimi 5 minuti di cottura."
+      },
+      {
+        id: "pizza",
+        category: "Lievitati",
+        title: "Impasto per Pizza",
+        prep: "5 min",
+        total: "2 h 15 min",
+        difficulty: "Facile",
+        baseServings: 2,
+        unit: "pizze",
+        kcal: "580 kcal / pizza (base)",
+        tools: "Ciotola capiente, pellicola, teglia",
+        ingredients: [
+          { qty: 220, unit: "g", name: "acqua" },
+          { qty: 1, unit: "cucchiaino", name: "zucchero" },
+          { qty: 15, unit: "g", name: "lievito di birra fresco" },
+          { qty: 400, unit: "g", name: "farina tipo 0 o 00" },
+          { qty: 20, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 1, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale acqua, zucchero e lievito sbriciolato, intiepidire e sciogliere.", badges: ["2 min", "37°C", "Vel. 2"] },
+          { text: "Aggiungere la farina, l'olio e per ultimo il sale. Impastare.", badges: ["2 min", "Modalità Spiga"] },
+          { text: "Trasferire l'impasto in una ciotola leggermente unta, formare una palla, coprire con pellicola e lasciar lievitare per circa 2 ore (o fino al raddoppio).", badges: ["Lievitazione ~2 h"] },
+          { text: "Stendere nelle teglie, condire a piacere e cuocere in forno preriscaldato a 220°C per circa 15-20 minuti.", badges: ["Forno 220°C"] }
+        ],
+        tip: "Se vuoi una pizza più leggera e digeribile, riduci il lievito a 5 g e fai lievitare l'impasto in frigorifero per tutta la notte."
+      },
+      {
+        id: "margherita",
+        category: "Dolci",
+        title: "Torta Margherita",
+        prep: "10 min",
+        total: "50 min",
+        difficulty: "Facile",
+        baseServings: 8,
+        unit: "fette",
+        kcal: "275 kcal / fetta",
+        tools: "Farfalla, tortiera Ø 24 cm, carta forno",
+        ingredients: [
+          { qty: 200, unit: "g", name: "zucchero" },
+          { qty: 1, unit: "", name: "limone bio (solo la scorza senza parte bianca)" },
+          { qty: 4, unit: "", name: "uova medie" },
+          { qty: 100, unit: "g", name: "burro morbido a pezzi" },
+          { qty: 100, unit: "g", name: "latte" },
+          { qty: 250, unit: "g", name: "farina tipo 00" },
+          { qty: 50, unit: "g", name: "fecola di patate" },
+          { qty: 16, unit: "g", name: "lievito in polvere per dolci" },
+          { qty: 1, unit: "pizzico", name: "sale" }
+        ],
+        steps: [
+          { text: "Preriscaldare il forno a 180°C. Imburrare e infarinare una tortiera da 24 cm (o foderarla con carta forno).", badges: ["Forno 180°C"] },
+          { text: "Mettere nel boccale lo zucchero e la scorza di limone, polverizzare.", badges: ["10 sec", "Vel. 10"] },
+          { text: "Posizionare la farfalla. Aggiungere le uova e montare fino a ottenere un composto spumoso.", badges: ["3 min", "37°C", "Vel. 4"] },
+          { text: "Rimuovere la farfalla. Aggiungere burro morbido, latte, farina, fecola e sale, mescolare.", badges: ["40 sec", "Vel. 5"] },
+          { text: "Unire il lievito per dolci e amalgamare.", badges: ["10 sec", "Vel. 5"] },
+          { text: "Versare nello stampo e cuocere in forno caldo statico a 180°C per 35-40 minuti (fare la prova stecchino). Lasciar raffreddare prima di spolverare con zucchero a velo.", badges: ["35-40 min 180°C"] }
+        ],
+        tip: "Puoi sostituire il burro con 80 g di olio di semi di girasole per una versione più soffice e leggera."
+      },
+      {
+        id: "pasta-uovo",
+        category: "Basi e Salse",
+        title: "Pasta all'uovo",
+        prep: "5 min",
+        total: "35 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "350 kcal / porzione",
+        tools: "Pellicola trasparente, mattarello o macchina per pasta",
+        ingredients: [
+          { qty: 300, unit: "g", name: "farina tipo 00 (o 200 g 00 + 100 g semola rimacinata)" },
+          { qty: 3, unit: "", name: "uova medie" },
+          { qty: 1, unit: "cucchiaino", name: "olio extravergine di oliva (facoltativo)" },
+          { qty: 1, unit: "pizzico", name: "sale" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale la farina, le uova, l'olio e il sale.", badges: [] },
+          { text: "Impastare fino a ottenere un composto omogeneo.", badges: ["2 min", "Modalità Spiga"] },
+          { text: "Trasferire l'impasto sul piano di lavoro, formare una palla liscia, avvolgerla nella pellicola e lasciarla riposare per 30 minuti prima di stenderla.", badges: ["Riposo 30 min"] }
+        ],
+        tip: "La regola classica è 1 uovo medio ogni 100 g di farina: se le uova sono piccole aggiungi un cucchiaino d'acqua."
+      },
+      {
+        id: "pure-patate",
+        category: "Contorni",
+        title: "Purè di patate",
+        prep: "10 min",
+        total: "40 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "215 kcal / porzione",
+        tools: "Farfalla",
+        ingredients: [
+          { qty: 1000, unit: "g", name: "patate a pasta gialla, sbucciate e a rondelle" },
+          { qty: 350, unit: "g", name: "latte intero" },
+          { qty: 30, unit: "g", name: "burro a pezzi" },
+          { qty: 1, unit: "cucchiaino", name: "sale" },
+          { qty: 1, unit: "pizzico", name: "noce moscata" },
+          { qty: 40, unit: "g", name: "Parmigiano Reggiano grattugiato (facoltativo)" }
+        ],
+        steps: [
+          { text: "Posizionare la farfalla. Mettere nel boccale le patate, il latte e il sale.", badges: [] },
+          { text: "Cuocere con il cestello al posto del misurino.", badges: ["28 min", "95°C", "Vel. 1"] },
+          { text: "Aggiungere il burro, la noce moscata e il Parmigiano. Mantecare fino a ottenere una purea liscia.", badges: ["30 sec", "Vel. 3"] },
+          { text: "Servire subito caldo.", badges: [] }
+        ],
+        tip: "Usa patate farinose o vecchie per un purè ancora più cremoso e senza grumi."
+      },
+      {
+        id: "tiramisu",
+        category: "Dolci al cucchiaio",
+        title: "Tiramisù",
+        prep: "20 min",
+        total: "2 h 20 min",
+        difficulty: "Facile",
+        baseServings: 6,
+        unit: "porzioni",
+        kcal: "420 kcal / porzione",
+        tools: "Farfalla, pirofila rettangolare",
+        ingredients: [
+          { qty: 100, unit: "g", name: "zucchero" },
+          { qty: 4, unit: "", name: "tuorli d'uovo (o uova intere)" },
+          { qty: 500, unit: "g", name: "mascarpone" },
+          { qty: 300, unit: "g", name: "savoiardi" },
+          { qty: 250, unit: "g", name: "caffè espresso freddo" },
+          { qty: null, unit: "q.b.", name: "cacao amaro in polvere" }
+        ],
+        steps: [
+          { text: "Posizionare la farfalla. Mettere nel boccale i tuorli e lo zucchero, montare fino a renderli chiari e spumosi.", badges: ["3 min", "Vel. 3"] },
+          { text: "Aggiungere il mascarpone e amalgamare delicatamente.", badges: ["2 min", "Vel. 3"] },
+          { text: "Rimuovere la farfalla. In una pirofila alternare strati di savoiardi bagnati velocemente nel caffè e strati di crema al mascarpone.", badges: [] },
+          { text: "Spolverizzare con cacao amaro e far riposare in frigorifero per almeno 2 ore prima di servire.", badges: ["Riposo 2 h"] }
+        ],
+        tip: "Per pastorizzare le uova, scalda prima tuorli e zucchero per 3 min / 80°C / Vel. 3 con la farfalla, poi fai raffreddare prima di unire il mascarpone."
+      },
+      {
+        id: "dado-vegetale",
+        category: "Basi e Salse",
+        title: "Dado vegetale",
+        prep: "15 min",
+        total: "45 min",
+        difficulty: "Facile",
+        baseServings: 1,
+        unit: "vasetto",
+        kcal: "50 kcal / porzione",
+        tools: "Cestello, vasetto di vetro sterilizzato",
+        ingredients: [
+          { qty: 200, unit: "g", name: "sedano a pezzi" },
+          { qty: 250, unit: "g", name: "carote a pezzi" },
+          { qty: 100, unit: "g", name: "cipolla a pezzi" },
+          { qty: 100, unit: "g", name: "pomodoro maturo" },
+          { qty: 150, unit: "g", name: "zucchina a pezzi" },
+          { qty: 1, unit: "spicchio", name: "aglio" },
+          { qty: 50, unit: "g", name: "funghi champignon (facoltativi)" },
+          { qty: 1, unit: "mazzetto", name: "erbe aromatiche (prezzemolo, salvia, rosmarino)" },
+          { qty: 120, unit: "g", name: "sale grosso" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale tutte le verdure a pezzi e le erbe aromatiche, tritare. Riunire sul fondo con la spatola.", badges: ["10 sec", "Vel. 7"] },
+          { text: "Aggiungere il sale grosso e l'olio extravergine di oliva. Cuocere con il cestello al posto del misurino.", badges: ["20 min", "Varoma", "Vel. 2"] },
+          { text: "Togliere il cestello, riposizionare il misurino e frullare gradualmente fino a ottenere una pasta liscia.", badges: ["1 min", "Vel. 10"] },
+          { text: "Trasferire in un vasetto di vetro pulito e conservare in frigorifero (per tempi lunghi meglio il freezer).", badges: [] }
+        ],
+        tip: "Usa 1 cucchiaino colmo per 500 g di acqua. Conserva in frigorifero e, per tempi lunghi, in freezer."
+      },
+      {
+        id: "gelato-fragola",
+        category: "Dolci al cucchiaio",
+        title: "Gelato veloce alla fragola",
+        prep: "5 min",
+        total: "5 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "145 kcal / porzione",
+        tools: "Spatola",
+        ingredients: [
+          { qty: 80, unit: "g", name: "zucchero" },
+          { qty: 500, unit: "g", name: "fragole congelate a pezzi" },
+          { qty: 1, unit: "", name: "albume d'uovo (oppure 100 g di yogurt greco/panna fresca)" },
+          { qty: 1, unit: "cucchiaio", name: "succo di limone" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale lo zucchero e polverizzare.", badges: ["10 sec", "Vel. 10"] },
+          { text: "Aggiungere le fragole congelate e tritare.", badges: ["15 sec", "Vel. 8"] },
+          { text: "Unire l'albume (o yogurt/panna) e il succo di limone, mantecare aiutandosi con la spatola inserita nel foro del coperchio.", badges: ["40 sec", "Vel. 5"] },
+          { text: "Servire subito in coppette o coni gelato.", badges: [] }
+        ],
+        tip: "Funziona con qualsiasi frutta congelata (frutti di bosco, banana, mango o pesca)."
+      },
+      {
+        id: "crema-pasticcera",
+        category: "Dolci al cucchiaio",
+        title: "Crema pasticcera",
+        prep: "5 min",
+        total: "12 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "260 kcal / porzione",
+        tools: "Ciotola, pellicola trasparente",
+        ingredients: [
+          { qty: 500, unit: "g", name: "latte intero" },
+          { qty: 2, unit: "", name: "uova intere" },
+          { qty: 2, unit: "", name: "tuorli d'uovo" },
+          { qty: 120, unit: "g", name: "zucchero" },
+          { qty: 50, unit: "g", name: "farina tipo 00 (o amido di mais)" },
+          { qty: 1, unit: "cucchiaino", name: "estratto di vaniglia (o scorza di limone)" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale il latte, le uova, i tuorli, lo zucchero, la farina e la vaniglia (o scorza di limone).", badges: [] },
+          { text: "Cuocere fino a ottenere una crema densa e liscia.", badges: ["7 min", "90°C", "Vel. 4"] },
+          { text: "Trasferire subito in una ciotola, coprire con pellicola a contatto e lasciar raffreddare completamente.", badges: [] }
+        ],
+        tip: "Se usi l'amido di mais al posto della farina, la crema risulterà più leggera, lucida e senza glutine."
+      },
+      {
+        id: "pesto-genovese",
+        category: "Basi e Salse",
+        title: "Pesto alla genovese",
+        prep: "5 min",
+        total: "5 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "290 kcal / porzione",
+        tools: "Spatola, vasetto di vetro",
+        ingredients: [
+          { qty: 80, unit: "g", name: "Parmigiano Reggiano a pezzi" },
+          { qty: 30, unit: "g", name: "Pecorino Romano (o Sardo) a pezzi" },
+          { qty: 30, unit: "g", name: "pinoli" },
+          { qty: 1, unit: "spicchio", name: "aglio" },
+          { qty: 50, unit: "g", name: "foglie di basilico fresco lavate e asciugate" },
+          { qty: 100, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 1, unit: "pizzico", name: "sale fino" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale il Parmigiano e il Pecorino, grattugiare.", badges: ["15 sec", "Vel. 10"] },
+          { text: "Aggiungere i pinoli, l'aglio, il basilico, l'olio extravergine di oliva e il sale. Frullare.", badges: ["20 sec", "Vel. 7"] },
+          { text: "Riunire sul fondo con la spatola e mescolare ancora brevemente.", badges: ["10 sec", "Vel. 4"] }
+        ],
+        tip: "Per mantenere il basilico verde brillante, lascia il boccale in frigo 15 minuti prima di iniziare o aggiungi 1 cubetto di ghiaccio mentre frulli."
+      },
+      {
+        id: "vellutata-zucca",
+        category: "Zuppe e Vellutate",
+        title: "Vellutata di zucca",
+        prep: "10 min",
+        total: "35 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "195 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 50, unit: "g", name: "cipolla (o scalogno) a pezzi" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 600, unit: "g", name: "polpa di zucca a pezzi" },
+          { qty: 200, unit: "g", name: "patate a pezzi" },
+          { qty: 400, unit: "g", name: "acqua" },
+          { qty: 1, unit: "cucchiaino", name: "dado vegetale (o sale)" },
+          { qty: 1, unit: "pizzico", name: "pepe nero (o noce moscata)" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale la cipolla e tritare. Riunire sul fondo con la spatola.", badges: ["5 sec", "Vel. 5"] },
+          { text: "Aggiungere l'olio extravergine di oliva e insaporire.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Unire la zucca, le patate, l'acqua e il dado vegetale. Cuocere con il cestello al posto del misurino.", badges: ["20 min", "100°C", "Vel. 1"] },
+          { text: "Togliere il cestello, aggiungere un pizzico di pepe o noce moscata e omogeneizzare aumentando gradualmente la velocità da 5 a 10.", badges: ["1 min", "Vel. 10"] }
+        ],
+        tip: "Servila con crostini di pane tostato, un filo d'olio a crudo e una spolverata di Parmigiano o semi di zucca."
+      },
+      {
+        id: "crostata-marmellata",
+        category: "Dolci",
+        title: "Crostata alla marmellata",
+        prep: "15 min",
+        total: "45 min",
+        difficulty: "Facile",
+        baseServings: 8,
+        unit: "fette",
+        kcal: "310 kcal / fetta",
+        tools: "Pellicola, stampo per crostata Ø 24-26 cm, mattarello",
+        ingredients: [
+          { qty: 300, unit: "g", name: "farina tipo 00" },
+          { qty: 120, unit: "g", name: "zucchero" },
+          { qty: 130, unit: "g", name: "burro freddo a pezzi" },
+          { qty: 1, unit: "", name: "uovo intero" },
+          { qty: 1, unit: "", name: "tuorlo d'uovo" },
+          { qty: 1, unit: "cucchiaino", name: "lievito per dolci (facoltativo)" },
+          { qty: 1, unit: "pizzico", name: "sale" },
+          { qty: 300, unit: "g", name: "confettura a piacere (albicocche, fragole o frutti di bosco)" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale la farina, lo zucchero, il burro freddo, l'uovo, il tuorlo, il sale e il lievito. Impastare.", badges: ["20 sec", "Vel. 5"] },
+          { text: "Trasferire l'impasto sul piano di lavoro, compattarlo velocemente formando una palla, avvolgerlo nella pellicola e lasciarlo riposare in frigo per 30 minuti.", badges: ["Riposo 30 min"] },
+          { text: "Stendere 2/3 della frolla nello stampo imburrato, bucherellare il fondo e farcire con la confettura. Con la pasta rimasta creare le classiche strisce intrecciate.", badges: [] },
+          { text: "Cuocere in forno statico preriscaldato a 180°C per circa 30 minuti, fino a doratura.", badges: ["Forno 180°C", "30 min"] }
+        ],
+        tip: "Per una frolla più profumata aggiungi la scorza grattugiata di mezzo limone bio nell'impasto."
+      },
+      {
+        id: "torta-cioccolato",
+        category: "Dolci",
+        title: "Torta al cioccolato fondente",
+        prep: "10 min",
+        total: "45 min",
+        difficulty: "Facile",
+        baseServings: 8,
+        unit: "fette",
+        kcal: "365 kcal / fetta",
+        tools: "Tortiera Ø 22-24 cm, carta forno",
+        ingredients: [
+          { qty: 150, unit: "g", name: "cioccolato fondente a pezzi" },
+          { qty: 180, unit: "g", name: "zucchero" },
+          { qty: 100, unit: "g", name: "burro morbido a pezzi" },
+          { qty: 3, unit: "", name: "uova" },
+          { qty: 100, unit: "g", name: "latte" },
+          { qty: 200, unit: "g", name: "farina tipo 00" },
+          { qty: 16, unit: "g", name: "lievito in polvere per dolci" },
+          { qty: 1, unit: "pizzico", name: "sale" }
+        ],
+        steps: [
+          { text: "Preriscaldare il forno a 180°C e foderare la tortiera con carta forno.", badges: ["Forno 180°C"] },
+          { text: "Mettere nel boccale il cioccolato fondente e tritare.", badges: ["10 sec", "Vel. 8"] },
+          { text: "Aggiungere lo zucchero e il burro morbido, sciogliere.", badges: ["4 min", "50°C", "Vel. 2"] },
+          { text: "Unire le uova, il latte, la farina, il sale e il lievito. Amalgamare bene.", badges: ["40 sec", "Vel. 5"] },
+          { text: "Versare nello stampo e cuocere in forno statico a 180°C per circa 30-35 minuti (fare la prova stecchino).", badges: ["30-35 min 180°C"] }
+        ],
+        tip: "Se vuoi un effetto umido tipo brownie, sforna la torta 5 minuti prima quando lo stecchino esce leggermente umido."
+      },
+      {
+        id: "parmigiana-melanzane",
+        category: "Contorni",
+        title: "Parmigiana di melanzane",
+        prep: "25 min",
+        total: "1 h 15 min",
+        difficulty: "Media",
+        baseServings: 6,
+        unit: "porzioni",
+        kcal: "340 kcal / porzione",
+        tools: "Pirofila da forno, carta forno",
+        ingredients: [
+          { qty: 80, unit: "g", name: "Parmigiano Reggiano a pezzi" },
+          { qty: 50, unit: "g", name: "cipolla" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 500, unit: "g", name: "passata di pomodoro" },
+          { qty: 1, unit: "cucchiaino", name: "sale" },
+          { qty: 800, unit: "g", name: "melanzane a fette (già grigliate o fritte)" },
+          { qty: 250, unit: "g", name: "mozzarella sgocciolata a fette" },
+          { qty: 1, unit: "mazzetto", name: "basilico fresco" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale il Parmigiano Reggiano e grattugiare. Tenere da parte.", badges: ["10 sec", "Vel. 10"] },
+          { text: "Mettere nel boccale la cipolla e tritare.", badges: ["5 sec", "Vel. 5"] },
+          { text: "Aggiungere l'olio extravergine di oliva e insaporire.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Unire la passata di pomodoro, il sale e qualche foglia di basilico. Cuocere con il cestello al posto del misurino.", badges: ["15 min", "100°C", "Vel. 1"] },
+          { text: "In una pirofila alternare strati di sugo, melanzane, mozzarella, basilico e Parmigiano grattugiato. Cuocere in forno caldo a 180°C per 30 minuti.", badges: ["Forno 180°C", "30 min"] }
+        ],
+        tip: "Lasciala riposare 15 minuti fuori dal forno prima di tagliarla: le fette resteranno compatte e ancora più saporite."
+      },
+      {
+        id: "brodo-vegetale",
+        category: "Basi e Salse",
+        title: "Brodo vegetale",
+        prep: "10 min",
+        total: "45 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "35 kcal / porzione",
+        tools: "Colino a maglie fini",
+        ingredients: [
+          { qty: 100, unit: "g", name: "carota a pezzi" },
+          { qty: 80, unit: "g", name: "sedano a pezzi" },
+          { qty: 80, unit: "g", name: "cipolla a pezzi" },
+          { qty: 100, unit: "g", name: "zucchina o patata a pezzi" },
+          { qty: 1200, unit: "g", name: "acqua" },
+          { qty: 1, unit: "cucchiaino", name: "sale" },
+          { qty: 1, unit: "ciuffo", name: "prezzemolo fresco" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale carota, sedano, cipolla, zucchina e prezzemolo. Tritare grossolanamente.", badges: ["5 sec", "Vel. 5"] },
+          { text: "Aggiungere l'acqua e il sale. Cuocere.", badges: ["30 min", "100°C", "Vel. 1"] },
+          { text: "Filtrare il brodo con un colino a maglie fini (oppure frullare tutto per ottenere una crema leggera).", badges: [] }
+        ],
+        tip: "Puoi congelare il brodo negli stampini per il ghiaccio per averne sempre una dose pronta per sughi e risotti."
+      },
+      {
+        id: "maionese",
+        category: "Basi e Salse",
+        title: "Maionese veloce",
+        prep: "3 min",
+        total: "5 min",
+        difficulty: "Facile",
+        baseServings: 1,
+        unit: "vasetto",
+        kcal: "650 kcal / 100 g",
+        tools: "Misurino",
+        ingredients: [
+          { qty: 1, unit: "", name: "uovo intero (a temperatura ambiente)" },
+          { qty: 250, unit: "g", name: "olio di semi di girasole" },
+          { qty: 1, unit: "cucchiaio", name: "succo di limone (o aceto di vino bianco)" },
+          { qty: 0.5, unit: "cucchiaino", name: "sale fino" }
+        ],
+        steps: [
+          { text: "Pesare l'olio di semi in una brocca a parte e tenerlo pronto. Mettere nel boccale l'uovo, il succo di limone e il sale.", badges: [] },
+          { text: "Emulsionare versando l'olio lentamente a filo sul coperchio con il misurino inserito, lasciandolo colare intorno al misurino.", badges: ["2 min", "Vel. 4"] },
+          { text: "Trasferire in un vasetto di vetro e conservare in frigorifero.", badges: [] }
+        ],
+        tip: "Tutti gli ingredienti devono essere a temperatura ambiente per evitare che la maionese impazzisca."
+      },
+      {
+        id: "sugo-pomodoro",
+        category: "Basi e Salse",
+        title: "Sugo di pomodoro e basilico",
+        prep: "5 min",
+        total: "25 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "110 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 1, unit: "spicchio", name: "aglio (o 40 g di cipolla)" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 700, unit: "g", name: "passata di pomodoro" },
+          { qty: 1, unit: "cucchiaino", name: "sale fino" },
+          { qty: 1, unit: "pizzico", name: "zucchero" },
+          { qty: 6, unit: "foglie", name: "basilico fresco" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale l'aglio e l'olio extravergine di oliva, insaporire.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Aggiungere la passata di pomodoro, il sale e lo zucchero. Cuocere con il cestello al posto del misurino.", badges: ["15 min", "100°C", "Vel. 1"] },
+          { text: "Unire le foglie di basilico fresco e mescolare.", badges: ["1 min", "Vel. 1"] }
+        ],
+        tip: "Conserva in frigorifero per 2-3 giorni oppure in freezer."
+      },
+      {
+        id: "risotto-funghi",
+        category: "Primi",
+        title: "Risotto ai funghi porcini",
+        prep: "10 min",
+        total: "35 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "430 kcal / porzione",
+        tools: "Cestello, risottiera",
+        ingredients: [
+          { qty: 50, unit: "g", name: "Parmigiano Reggiano a pezzi" },
+          { qty: 50, unit: "g", name: "scalogno o cipolla" },
+          { qty: 30, unit: "g", name: "burro" },
+          { qty: 300, unit: "g", name: "funghi porcini puliti a fettine" },
+          { qty: 320, unit: "g", name: "riso Carnaroli" },
+          { qty: 60, unit: "g", name: "vino bianco secco" },
+          { qty: 750, unit: "g", name: "acqua calda" },
+          { qty: 1, unit: "cucchiaino", name: "dado vegetale" }
+        ],
+        steps: [
+          { text: "Grattugiare il Parmigiano e tenere da parte.", badges: ["10 sec", "Vel. 10"] },
+          { text: "Tritare lo scalogno. Riunire sul fondo.", badges: ["5 sec", "Vel. 5"] },
+          { text: "Aggiungere il burro e insaporire.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Unire i funghi porcini e rosolare.", badges: ["5 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Aggiungere il riso e tostare senza misurino.", badges: ["3 min", "120°C", "Antiorario", "Vel. 1"] },
+          { text: "Sfumare con il vino bianco senza misurino.", badges: ["1 min", "100°C", "Antiorario", "Vel. 1"] },
+          { text: "Unire acqua e dado vegetale, cuocere con il cestello al posto del misurino.", badges: ["14 min", "100°C", "Antiorario", "Vel. 1"] },
+          { text: "Mantecare in risottiera con il Parmigiano grattugiato e prezzemolo fresco.", badges: [] }
+        ],
+        tip: "Se usi funghi porcini secchi, mettine 30 g in ammollo in acqua tiepida per 20 minuti e filtra l'acqua per usarla in cottura."
+      },
+      {
+        id: "risotto-zafferano",
+        category: "Primi",
+        title: "Risotto alla milanese (zafferano)",
+        prep: "10 min",
+        total: "35 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "450 kcal / porzione",
+        tools: "Cestello, risottiera",
+        ingredients: [
+          { qty: 60, unit: "g", name: "Parmigiano Reggiano a pezzi" },
+          { qty: 50, unit: "g", name: "cipolla" },
+          { qty: 50, unit: "g", name: "burro" },
+          { qty: 320, unit: "g", name: "riso Carnaroli" },
+          { qty: 60, unit: "g", name: "vino bianco secco" },
+          { qty: 750, unit: "g", name: "acqua calda" },
+          { qty: 1, unit: "bustina", name: "zafferano" },
+          { qty: 1, unit: "cucchiaino", name: "dado vegetale" }
+        ],
+        steps: [
+          { text: "Grattugiare il Parmigiano e tenere da parte.", badges: ["10 sec", "Vel. 10"] },
+          { text: "Tritare la cipolla.", badges: ["5 sec", "Vel. 5"] },
+          { text: "Aggiungere 30 g di burro e insaporire.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Unire il riso e tostare senza misurino.", badges: ["3 min", "120°C", "Antiorario", "Vel. 1"] },
+          { text: "Sfumare con il vino bianco senza misurino.", badges: ["1 min", "100°C", "Antiorario", "Vel. 1"] },
+          { text: "Unire acqua, dado e zafferano, cuocere con il cestello al posto del misurino.", badges: ["14 min", "100°C", "Antiorario", "Vel. 1"] },
+          { text: "Mantecare con il burro rimasto e il Parmigiano grattugiato.", badges: [] }
+        ],
+        tip: "Lascia riposare il risotto 1 minuto nel boccale prima di mantecare."
+      },
+      {
+        id: "risotto-zucchine",
+        category: "Primi",
+        title: "Risotto alle zucchine",
+        prep: "10 min",
+        total: "30 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "410 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 50, unit: "g", name: "Parmigiano Reggiano" },
+          { qty: 40, unit: "g", name: "cipolla" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 300, unit: "g", name: "zucchine a rondelle" },
+          { qty: 320, unit: "g", name: "riso Carnaroli" },
+          { qty: 700, unit: "g", name: "acqua" },
+          { qty: 1, unit: "cucchiaino", name: "dado vegetale" }
+        ],
+        steps: [
+          { text: "Grattugiare il Parmigiano e tenere da parte.", badges: ["10 sec", "Vel. 10"] },
+          { text: "Tritare la cipolla.", badges: ["5 sec", "Vel. 5"] },
+          { text: "Aggiungere olio e zucchine, insaporire.", badges: ["5 min", "120°C", "Antiorario", "Vel. 1"] },
+          { text: "Unire il riso e tostare.", badges: ["2 min", "120°C", "Antiorario", "Vel. 1"] },
+          { text: "Aggiungere acqua e dado, cuocere con il cestello al posto del misurino.", badges: ["14 min", "100°C", "Antiorario", "Vel. 1"] },
+          { text: "Mantecare con Parmigiano grattugiato e una noce di burro.", badges: [] }
+        ],
+        tip: "Ottimo anche con l'aggiunta di 100 g di stracchino a fine cottura."
+      },
+      {
+        id: "carbonara",
+        category: "Primi",
+        title: "Crema per Carbonara",
+        prep: "5 min",
+        total: "15 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "520 kcal / porzione",
+        tools: "Padella per guanciale",
+        ingredients: [
+          { qty: 100, unit: "g", name: "Pecorino Romano DOP" },
+          { qty: 4, unit: "", name: "tuorli d'uovo" },
+          { qty: 1, unit: "", name: "uovo intero" },
+          { qty: 1, unit: "pizzico", name: "pepe nero macinato fresco" },
+          { qty: 150, unit: "g", name: "guanciale a listarelle" },
+          { qty: 320, unit: "g", name: "spaghetti o rigatoni" }
+        ],
+        steps: [
+          { text: "Grattugiare il Pecorino Romano nel boccale.", badges: ["10 sec", "Vel. 10"] },
+          { text: "Aggiungere tuorli, uovo intero e pepe nero. Emulsionare.", badges: ["20 sec", "Vel. 4"] },
+          { text: "Scaldare leggermente la crema aggiungendo 2 cucchiai di acqua di cottura calda.", badges: ["2 min", "65°C", "Vel. 3"] },
+          { text: "Condire la pasta scolata al dente con il guanciale croccante e la crema fuori dal fuoco.", badges: [] }
+        ],
+        tip: "Contiene uovo poco cotto: 65°C per 2 minuti non bastano a pastorizzarlo. Sconsigliata a bambini piccoli, anziani, donne in gravidanza e persone immunodepresse."
+      },
+      {
+        id: "lasagne-bolognese",
+        category: "Primi",
+        title: "Lasagne alla bolognese",
+        prep: "25 min",
+        total: "1 h 30 min",
+        difficulty: "Media",
+        baseServings: 6,
+        unit: "porzioni",
+        kcal: "540 kcal / porzione",
+        tools: "Pirofila da forno",
+        ingredients: [
+          { qty: 250, unit: "g", name: "sfoglie di lasagna fresca" },
+          { qty: 500, unit: "g", name: "ragù alla bolognese" },
+          { qty: 500, unit: "g", name: "besciamella" },
+          { qty: 100, unit: "g", name: "Parmigiano Reggiano grattugiato" }
+        ],
+        steps: [
+          { text: "Grattugiare il Parmigiano nel boccale e tenere da parte.", badges: ["10 sec", "Vel. 10"] },
+          { text: "Preparare in sequenza il ragù alla bolognese e la besciamella (o usarli già pronti).", badges: [] },
+          { text: "Alternare nella pirofila besciamella, sfoglie, ragù e Parmigiano fino a esaurimento.", badges: [] },
+          { text: "Cuocere in forno statico preriscaldato a 180°C per 30 minuti.", badges: ["Forno 180°C", "30 min"] }
+        ],
+        tip: "Fai riposare le lasagne 10 minuti prima di tagliarle per porzioni perfette."
+      },
+      {
+        id: "gnocchi-patate",
+        category: "Primi",
+        title: "Gnocchi di patate",
+        prep: "20 min",
+        total: "50 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "360 kcal / porzione",
+        tools: "Varoma, spatola",
+        ingredients: [
+          { qty: 1000, unit: "g", name: "patate farinose a pezzi" },
+          { qty: 500, unit: "g", name: "acqua per la cottura a vapore" },
+          { qty: 300, unit: "g", name: "farina tipo 00" },
+          { qty: 1, unit: "", name: "uovo" },
+          { qty: 1, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Mettere l'acqua nel boccale, posizionare il Varoma con le patate e cuocere a vapore.", badges: ["30 min", "Varoma", "Vel. 1"] },
+          { text: "Svuotare il boccale, mettere le patate cotte e schiacciare.", badges: ["20 sec", "Vel. 4"] },
+          { text: "Aggiungere farina, uovo e sale. Amalgamare.", badges: ["20 sec", "Vel. 4"] },
+          { text: "Formare dei filoncini sul piano infarinato, tagliare gli gnocchi e cuocerli in acqua bollente finché salgono a galla.", badges: [] }
+        ],
+        tip: "Usa patate vecchie o a pasta bianca: assorbono meno farina e gli gnocchi restano morbidissimi."
+      },
+      {
+        id: "pasta-e-fagioli",
+        category: "Zuppe e Vellutate",
+        title: "Pasta e fagioli",
+        prep: "10 min",
+        total: "35 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "380 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 40, unit: "g", name: "cipolla" },
+          { qty: 40, unit: "g", name: "carota" },
+          { qty: 40, unit: "g", name: "sedano" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 400, unit: "g", name: "fagioli borlotti cotti" },
+          { qty: 150, unit: "g", name: "passata di pomodoro" },
+          { qty: 700, unit: "g", name: "acqua" },
+          { qty: 250, unit: "g", name: "pasta corta (ditalini)" },
+          { qty: 1, unit: "cucchiaino", name: "sale o dado vegetale" }
+        ],
+        steps: [
+          { text: "Tritare cipolla, carota e sedano.", badges: ["5 sec", "Vel. 7"] },
+          { text: "Aggiungere olio e insaporire.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Unire metà dei fagioli, passata e acqua. Frullare leggermente.", badges: ["10 sec", "Vel. 5"] },
+          { text: "Portare a bollore con sale o dado.", badges: ["10 min", "100°C", "Vel. 1"] },
+          { text: "Aggiungere pasta e restanti fagioli. Cuocere.", badges: ["10 min", "100°C", "Antiorario", "Vel. Soft"] }
+        ],
+        tip: "Completa con un giro di olio a crudo e una macinata di pepe nero."
+      },
+      {
+        id: "minestrone-verdure",
+        category: "Zuppe e Vellutate",
+        title: "Minestrone di verdure",
+        prep: "15 min",
+        total: "45 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "180 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 600, unit: "g", name: "verdure miste (zucchine, carote, patate, piselli, sedano)" },
+          { qty: 50, unit: "g", name: "cipolla" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 800, unit: "g", name: "acqua" },
+          { qty: 1, unit: "cucchiaino", name: "dado vegetale" }
+        ],
+        steps: [
+          { text: "Mettere le verdure e la cipolla nel boccale, tritare grossolanamente.", badges: ["5 sec", "Vel. 4"] },
+          { text: "Aggiungere olio, acqua e dado vegetale. Cuocere con il cestello al posto del misurino.", badges: ["30 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Servire caldo con crostini di pane e Parmigiano.", badges: [] }
+        ],
+        tip: "Se lo preferisci cremoso, frulla metà del minestrone per 10 sec / Vel. 6."
+      },
+      {
+        id: "polpette-sugo",
+        category: "Carne",
+        title: "Polpette al sugo",
+        prep: "15 min",
+        total: "40 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "390 kcal / porzione",
+        tools: "Varoma",
+        ingredients: [
+          { qty: 500, unit: "g", name: "carne macinata mista" },
+          { qty: 50, unit: "g", name: "Parmigiano grattugiato" },
+          { qty: 1, unit: "", name: "uovo" },
+          { qty: 50, unit: "g", name: "pangrattato" },
+          { qty: 1, unit: "spicchio", name: "aglio" },
+          { qty: 500, unit: "g", name: "passata di pomodoro" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 1, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Amalgamare nel boccale carne macinata, Parmigiano, uovo, pangrattato e metà del sale. Formare le polpette e disporle nel Varoma.", badges: ["20 sec", "Vel. 4"] },
+          { text: "Senza lavare il boccale, insaporire aglio e olio.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Aggiungere passata di pomodoro e sale rimasto, posizionare il Varoma e cuocere.", badges: ["25 min", "Varoma", "Vel. 1"] },
+          { text: "Trasferire le polpette in un piatto da portata e condirle con il sugo caldo.", badges: [] }
+        ],
+        tip: "Aggiungi qualche foglia di basilico fresco nel sugo prima di servire."
+      },
+      {
+        id: "pollo-limone",
+        category: "Carne",
+        title: "Bocconcini di pollo al limone",
+        prep: "10 min",
+        total: "25 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "290 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 600, unit: "g", name: "petto di pollo a bocconcini infarinati" },
+          { qty: 40, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 1, unit: "", name: "limone bio (succo e scorza)" },
+          { qty: 100, unit: "g", name: "acqua o brodo" },
+          { qty: 1, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Mettere olio e pollo infarinato nel boccale, insaporire.", badges: ["5 min", "120°C", "Antiorario", "Vel. Soft"] },
+          { text: "Aggiungere succo di limone, acqua e sale. Cuocere con il cestello al posto del misurino.", badges: ["12 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Servire caldi con scorza di limone grattugiata e prezzemolo.", badges: [] }
+        ],
+        tip: "La farina intorno al pollo crea automaticamente una cremina deliziosa."
+      },
+      {
+        id: "spezzatino-patate",
+        category: "Carne",
+        title: "Spezzatino di manzo con patate",
+        prep: "15 min",
+        total: "1 h 10 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "430 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 50, unit: "g", name: "cipolla" },
+          { qty: 50, unit: "g", name: "carota" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 600, unit: "g", name: "bocconcini di manzo infarinati" },
+          { qty: 400, unit: "g", name: "patate a tocchetti" },
+          { qty: 60, unit: "g", name: "vino rosso" },
+          { qty: 350, unit: "g", name: "acqua o brodo" },
+          { qty: 1, unit: "cucchiaio", name: "concentrato di pomodoro" },
+          { qty: 1, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Tritare cipolla e carota.", badges: ["5 sec", "Vel. 7"] },
+          { text: "Aggiungere olio e insaporire.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Unire la carne infarinata e rosolare.", badges: ["5 min", "120°C", "Antiorario", "Vel. Soft"] },
+          { text: "Sfumare con il vino rosso senza misurino.", badges: ["2 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Aggiungere acqua, concentrato di pomodoro e sale, cuocere con cestello.", badges: ["30 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Unire le patate e terminare la cottura.", badges: ["20 min", "100°C", "Antiorario", "Vel. Soft"] }
+        ],
+        tip: "Taglia le patate a cubetti non troppo piccoli per mantenerle integre."
+      },
+      {
+        id: "arista-latte",
+        category: "Carne",
+        title: "Arista al latte",
+        prep: "10 min",
+        total: "55 min",
+        difficulty: "Media",
+        baseServings: 6,
+        unit: "porzioni",
+        kcal: "340 kcal / porzione",
+        tools: "Varoma",
+        ingredients: [
+          { qty: 800, unit: "g", name: "arista di maiale legata" },
+          { qty: 500, unit: "g", name: "latte intero" },
+          { qty: 50, unit: "g", name: "cipolla" },
+          { qty: 30, unit: "g", name: "burro" },
+          { qty: 1, unit: "rametto", name: "rosmarino" },
+          { qty: 1, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Mettere cipolla, burro e rosmarino nel boccale, insaporire.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Aggiungere latte e sale. Posizionare l'arista nel Varoma e cuocere a vapore.", badges: ["45 min", "Varoma", "Vel. 1"] },
+          { text: "Frullare il fondo di cottura nel boccale per ottenere una salsa cremosa.", badges: ["20 sec", "Vel. 8"] },
+          { text: "Affettare l'arista e servire con la salsa calda.", badges: [] }
+        ],
+        tip: "Controlla che il latte non fuoriesca e che l'arista sia cotta al centro (almeno 70°C). Puoi rosolarla 3 minuti in padella prima del Varoma."
+      },
+      {
+        id: "salmone-varoma",
+        category: "Pesce",
+        title: "Salmone al vapore con verdure",
+        prep: "10 min",
+        total: "30 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "350 kcal / porzione",
+        tools: "Varoma, carta forno",
+        ingredients: [
+          { qty: 4, unit: "filetti", name: "salmone fresco" },
+          { qty: 400, unit: "g", name: "patate o zucchine a rondelle" },
+          { qty: 500, unit: "g", name: "acqua per la cottura a vapore" },
+          { qty: 1, unit: "", name: "limone a fettine" },
+          { qty: 1, unit: "pizzico", name: "sale e aneto (o prezzemolo)" }
+        ],
+        steps: [
+          { text: "Mettere l'acqua nel boccale. Disporre le verdure nel recipiente del Varoma e i filetti di salmone sul vassoio foderato con carta forno bagnata.", badges: [] },
+          { text: "Condire con sale, fettine di limone e aromi. Cuocere a vapore.", badges: ["20 min", "Varoma", "Vel. 1"] },
+          { text: "Servire con un filo di olio extravergine a crudo.", badges: [] }
+        ],
+        tip: "L'acqua di cottura può essere aromatizzata con un pizzico di dado o erbe."
+      },
+      {
+        id: "focaccia-genovese",
+        category: "Lievitati",
+        title: "Focaccia morbida genovese",
+        prep: "10 min",
+        total: "2 h 15 min",
+        difficulty: "Facile",
+        baseServings: 8,
+        unit: "porzioni",
+        kcal: "260 kcal / porzione",
+        tools: "Teglia da forno",
+        ingredients: [
+          { qty: 250, unit: "g", name: "acqua" },
+          { qty: 15, unit: "g", name: "lievito di birra fresco" },
+          { qty: 1, unit: "cucchiaino", name: "zucchero" },
+          { qty: 500, unit: "g", name: "farina tipo 0" },
+          { qty: 40, unit: "g", name: "olio extravergine di oliva (+ q.b. per salamoia)" },
+          { qty: 10, unit: "g", name: "sale fino" }
+        ],
+        steps: [
+          { text: "Sciogliere il lievito nell'acqua con lo zucchero.", badges: ["2 min", "37°C", "Vel. 2"] },
+          { text: "Aggiungere farina, olio e sale. Impastare.", badges: ["3 min", "Modalità Spiga"] },
+          { text: "Stendere nella teglia unta, far lievitare 1 ora e 30 min.", badges: ["Lievitazione 90 min"] },
+          { text: "Spennellare con salamoia di acqua e olio, cuocere in forno caldo.", badges: ["Forno 200°C", "20 min"] }
+        ],
+        tip: "Aggiungi aghi di rosmarino e sale grosso in superficie prima di infornare."
+      },
+      {
+        id: "pane-veloce",
+        category: "Lievitati",
+        title: "Pane fatto in casa",
+        prep: "10 min",
+        total: "2 h",
+        difficulty: "Facile",
+        baseServings: 1,
+        unit: "pagnotta",
+        kcal: "240 kcal / 100 g",
+        tools: "Teglia da forno, carta forno",
+        ingredients: [
+          { qty: 300, unit: "g", name: "acqua" },
+          { qty: 15, unit: "g", name: "lievito di birra fresco" },
+          { qty: 500, unit: "g", name: "farina tipo 0" },
+          { qty: 1, unit: "cucchiaino", name: "sale" },
+          { qty: 1, unit: "cucchiaino", name: "zucchero" }
+        ],
+        steps: [
+          { text: "Sciogliere il lievito in acqua tiepida e zucchero.", badges: ["2 min", "37°C", "Vel. 2"] },
+          { text: "Aggiungere farina e sale. Impastare.", badges: ["3 min", "Modalità Spiga"] },
+          { text: "Formare una pagnotta, lasciar lievitare 1 ora e 15 min fino al raddoppio.", badges: ["Lievitazione 75 min"] },
+          { text: "Incidere la superficie e cuocere in forno caldo.", badges: ["Forno 200°C", "35 min"] }
+        ],
+        tip: "Inserisci una ciotolina d'acqua sul fondo del forno per una crosta più croccante."
+      },
+      {
+        id: "piadina-romagnola",
+        category: "Lievitati",
+        title: "Piadina romagnola",
+        prep: "10 min",
+        total: "35 min",
+        difficulty: "Facile",
+        baseServings: 6,
+        unit: "piadine",
+        kcal: "290 kcal / piadina",
+        tools: "Padella antiaderente o testo",
+        ingredients: [
+          { qty: 500, unit: "g", name: "farina tipo 00" },
+          { qty: 80, unit: "g", name: "strutto (o olio extravergine)" },
+          { qty: 200, unit: "g", name: "acqua tiepida o latte" },
+          { qty: 1, unit: "cucchiaino", name: "sale" },
+          { qty: 1, unit: "pizzico", name: "bicarbonato" }
+        ],
+        steps: [
+          { text: "Mettere tutti gli ingredienti nel boccale e impastare.", badges: ["2 min", "Modalità Spiga"] },
+          { text: "Dividere in 6 palline e far riposare 20 minuti coperte.", badges: ["Riposo 20 min"] },
+          { text: "Stendere sottili con il mattarello e cuocere in padella rovente 2 minuti per lato.", badges: [] }
+        ],
+        tip: "Bucare leggermente la superficie con la forchetta durante la cottura evita bolle troppo grandi."
+      },
+      {
+        id: "pan-brioche",
+        category: "Lievitati",
+        title: "Pan brioche soffice",
+        prep: "15 min",
+        total: "3 h",
+        difficulty: "Media",
+        baseServings: 10,
+        unit: "fette",
+        kcal: "265 kcal / fetta",
+        tools: "Stampo da plumcake",
+        ingredients: [
+          { qty: 250, unit: "g", name: "farina manitoba" },
+          { qty: 250, unit: "g", name: "farina 00" },
+          { qty: 200, unit: "g", name: "latte" },
+          { qty: 80, unit: "g", name: "zucchero" },
+          { qty: 70, unit: "g", name: "burro morbido" },
+          { qty: 1, unit: "", name: "uovo" },
+          { qty: 15, unit: "g", name: "lievito di birra fresco" }
+        ],
+        steps: [
+          { text: "Sciogliere il lievito nel latte con un cucchiaino di zucchero.", badges: ["2 min", "37°C", "Vel. 2"] },
+          { text: "Aggiungere farine, zucchero rimasto, uovo e burro. Impastare.", badges: ["4 min", "Modalità Spiga"] },
+          { text: "Far lievitare 2 ore nello stampo da plumcake.", badges: ["Lievitazione 2 h"] },
+          { text: "Cuocere in forno statico preriscaldato.", badges: ["Forno 180°C", "30 min"] }
+        ],
+        tip: "Ottimo a colazione con marmellata o crema spalmabile."
+      },
+      {
+        id: "cornetti-sfogliati",
+        category: "Lievitati",
+        title: "Cornetti soffici da colazione",
+        prep: "25 min",
+        total: "3 h",
+        difficulty: "Media",
+        baseServings: 12,
+        unit: "cornetti",
+        kcal: "240 kcal / cornetto",
+        tools: "Mattarello, teglia da forno",
+        ingredients: [
+          { qty: 250, unit: "g", name: "farina manitoba" },
+          { qty: 250, unit: "g", name: "farina 00" },
+          { qty: 180, unit: "g", name: "latte" },
+          { qty: 80, unit: "g", name: "zucchero" },
+          { qty: 80, unit: "g", name: "burro morbido" },
+          { qty: 1, unit: "", name: "uovo" },
+          { qty: 15, unit: "g", name: "lievito di birra fresco" }
+        ],
+        steps: [
+          { text: "Sciogliere il lievito nel latte tiepido.", badges: ["2 min", "37°C", "Vel. 2"] },
+          { text: "Unire gli altri ingredienti e impastare.", badges: ["4 min", "Modalità Spiga"] },
+          { text: "Stendere l'impasto in un disco, tagliare a spicchi e arrotolare i cornetti. Far lievitare 2 ore.", badges: ["Lievitazione 2 h"] },
+          { text: "Spennellare con latte e cuocere in forno caldo.", badges: ["Forno 180°C", "18 min"] }
+        ],
+        tip: "Si possono congelare cotti e scaldare in forno 3 minuti prima di colazione."
+      },
+      {
+        id: "pancake-veloci",
+        category: "Dolci",
+        title: "Pancake morbidi",
+        prep: "5 min",
+        total: "15 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "220 kcal / porzione",
+        tools: "Padella antiaderente",
+        ingredients: [
+          { qty: 200, unit: "g", name: "farina tipo 00" },
+          { qty: 250, unit: "g", name: "latte" },
+          { qty: 2, unit: "", name: "uova" },
+          { qty: 30, unit: "g", name: "zucchero" },
+          { qty: 30, unit: "g", name: "burro fuso" },
+          { qty: 10, unit: "g", name: "lievito per dolci" }
+        ],
+        steps: [
+          { text: "Mettere tutti gli ingredienti nel boccale e mescolare fino a ottenere una pastella liscia.", badges: ["20 sec", "Vel. 5"] },
+          { text: "Cuocere un mestolino alla volta in padella antiaderente calda finché compaiono le bollicine, poi girare.", badges: [] }
+        ],
+        tip: "Servili con sciroppo d'acero, miele o frutti di bosco freschi."
+      },
+      {
+        id: "crepes-dolci",
+        category: "Dolci",
+        title: "Crêpes classiche",
+        prep: "5 min",
+        total: "25 min",
+        difficulty: "Facile",
+        baseServings: 6,
+        unit: "crêpes",
+        kcal: "190 kcal / crêpe",
+        tools: "Crepiera o padella antiaderente",
+        ingredients: [
+          { qty: 250, unit: "g", name: "latte" },
+          { qty: 125, unit: "g", name: "farina tipo 00" },
+          { qty: 2, unit: "", name: "uova" },
+          { qty: 20, unit: "g", name: "burro fuso" },
+          { qty: 1, unit: "pizzico", name: "sale" }
+        ],
+        steps: [
+          { text: "Mettere tutti gli ingredienti nel boccale e amalgamare.", badges: ["20 sec", "Vel. 5"] },
+          { text: "Far riposare la pastella 15 minuti e cuocere le crêpes sottili in padella imburrata.", badges: ["Riposo 15 min"] }
+        ],
+        tip: "Perfette sia per farciture dolci che salate."
+      },
+      {
+        id: "ciambellone-soffice",
+        category: "Dolci",
+        title: "Ciambellone soffice all'arancia",
+        prep: "10 min",
+        total: "50 min",
+        difficulty: "Facile",
+        baseServings: 10,
+        unit: "fette",
+        kcal: "245 kcal / fetta",
+        tools: "Stampo da ciambella Ø 24 cm",
+        ingredients: [
+          { qty: 200, unit: "g", name: "zucchero" },
+          { qty: 1, unit: "", name: "arancia bio (scorza e succo)" },
+          { qty: 3, unit: "", name: "uova" },
+          { qty: 80, unit: "g", name: "olio di semi" },
+          { qty: 250, unit: "g", name: "farina tipo 00" },
+          { qty: 16, unit: "g", name: "lievito per dolci" }
+        ],
+        steps: [
+          { text: "Polverizzare lo zucchero con la scorza d'arancia.", badges: ["10 sec", "Vel. 10"] },
+          { text: "Aggiungere uova, olio e succo d'arancia. Mescolare.", badges: ["30 sec", "Vel. 4"] },
+          { text: "Unire farina e lievito. Amalgamare.", badges: ["30 sec", "Vel. 5"] },
+          { text: "Versare nello stampo e cuocere in forno caldo.", badges: ["Forno 180°C", "35 min"] }
+        ],
+        tip: "Rimane morbidissimo per 3-4 giorni chiuso sotto una campana di vetro."
+      },
+      {
+        id: "torta-mele",
+        category: "Dolci",
+        title: "Torta di mele della nonna",
+        prep: "15 min",
+        total: "55 min",
+        difficulty: "Facile",
+        baseServings: 8,
+        unit: "fette",
+        kcal: "260 kcal / fetta",
+        tools: "Tortiera Ø 24 cm",
+        ingredients: [
+          { qty: 4, unit: "", name: "mele golden o renette" },
+          { qty: 180, unit: "g", name: "zucchero" },
+          { qty: 100, unit: "g", name: "burro morbido" },
+          { qty: 3, unit: "", name: "uova" },
+          { qty: 250, unit: "g", name: "farina 00" },
+          { qty: 100, unit: "g", name: "latte" },
+          { qty: 16, unit: "g", name: "lievito per dolci" }
+        ],
+        steps: [
+          { text: "Sbucciare e tagliare le mele a fettine.", badges: [] },
+          { text: "Lavorare uova, zucchero e burro morbido.", badges: ["40 sec", "Vel. 4"] },
+          { text: "Aggiungere latte, farina e lievito. Mescolare.", badges: ["30 sec", "Vel. 5"] },
+          { text: "Versare nello stampo, ricoprire con le fettine di mela e cuocere in forno.", badges: ["Forno 180°C", "40 min"] }
+        ],
+        tip: "Spolvera le mele con un pizzico di cannella e zucchero di canna prima di infornare."
+      },
+      {
+        id: "panna-cotta",
+        category: "Dolci al cucchiaio",
+        title: "Panna cotta classica",
+        prep: "5 min",
+        total: "15 min",
+        difficulty: "Facile",
+        baseServings: 6,
+        unit: "porzioni",
+        kcal: "280 kcal / porzione",
+        tools: "Stampini monoporzione",
+        ingredients: [
+          { qty: 500, unit: "g", name: "panna fresca liquida" },
+          { qty: 80, unit: "g", name: "zucchero" },
+          { qty: 8, unit: "g", name: "gelatina in fogli" },
+          { qty: 1, unit: "cucchiaino", name: "estratto di vaniglia" }
+        ],
+        steps: [
+          { text: "Mettere in ammollo la gelatina in acqua fredda per 10 minuti.", badges: [] },
+          { text: "Cuocere panna, zucchero e vaniglia nel boccale.", badges: ["8 min", "80°C", "Vel. 2"] },
+          { text: "Unire la gelatina strizzata e sciogliere.", badges: ["20 sec", "Vel. 3"] },
+          { text: "Versare negli stampini e far raffreddare in frigo per almeno 4 ore.", badges: ["Riposo 4 h"] }
+        ],
+        tip: "Servila con coulis di frutti di bosco o caramello salato."
+      },
+      {
+        id: "mousse-cioccolato",
+        category: "Dolci al cucchiaio",
+        title: "Mousse al cioccolato",
+        prep: "10 min",
+        total: "20 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "320 kcal / porzione",
+        tools: "Farfalla, ciotola",
+        ingredients: [
+          { qty: 150, unit: "g", name: "cioccolato fondente" },
+          { qty: 300, unit: "g", name: "panna fresca freddissima" },
+          { qty: 40, unit: "g", name: "zucchero a velo" }
+        ],
+        steps: [
+          { text: "Tritare il cioccolato fondente.", badges: ["10 sec", "Vel. 8"] },
+          { text: "Sciogliere il cioccolato nel boccale. Trasferire in una ciotola e lasciare intiepidire.", badges: ["4 min", "50°C", "Vel. 2"] },
+          { text: "Lavare, asciugare e raffreddare bene il boccale. Posizionare la farfalla, versare la panna ben fredda e lo zucchero a velo e montare controllando dal foro del coperchio.", badges: ["2 min", "Vel. 3"] },
+          { text: "Incorporare delicatamente il cioccolato tiepido nella panna montata con una spatola dal basso verso l'alto.", badges: [] }
+        ],
+        tip: "Il boccale e la panna devono essere ben freddi per montare alla perfezione. Decora con riccioli di cioccolato."
+      },
+      {
+        id: "crema-nocciole",
+        category: "Basi e Salse",
+        title: "Crema spalmabile alle nocciole",
+        prep: "5 min",
+        total: "15 min",
+        difficulty: "Facile",
+        baseServings: 1,
+        unit: "vasetto",
+        kcal: "540 kcal / 100 g",
+        tools: "Vasetto di vetro",
+        ingredients: [
+          { qty: 100, unit: "g", name: "nocciole tostate spellate" },
+          { qty: 100, unit: "g", name: "cioccolato fondente o al latte" },
+          { qty: 80, unit: "g", name: "zucchero" },
+          { qty: 100, unit: "g", name: "latte" },
+          { qty: 60, unit: "g", name: "olio di semi di girasole" }
+        ],
+        steps: [
+          { text: "Tritare finemente le nocciole e lo zucchero.", badges: ["20 sec", "Vel. 10"] },
+          { text: "Aggiungere il cioccolato e tritare ancora.", badges: ["10 sec", "Vel. 8"] },
+          { text: "Unire latte e olio, cuocere fino a ottenere una crema vellutata.", badges: ["6 min", "50°C", "Vel. 4"] }
+        ],
+        tip: "Conserva in frigorifero e lascia 5 minuti a temperatura ambiente prima di spalmare."
+      },
+      {
+        id: "sorbetto-limone",
+        category: "Dolci al cucchiaio",
+        title: "Sorbetto al limone",
+        prep: "5 min",
+        total: "5 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "120 kcal / porzione",
+        tools: "Spatola",
+        ingredients: [
+          { qty: 150, unit: "g", name: "zucchero" },
+          { qty: 2, unit: "", name: "limoni bio (succo e scorza)" },
+          { qty: 400, unit: "g", name: "cubetti di ghiaccio" },
+          { qty: 1, unit: "", name: "albume d'uovo (facoltativo)" }
+        ],
+        steps: [
+          { text: "Polverizzare zucchero e scorza di limone.", badges: ["10 sec", "Vel. 10"] },
+          { text: "Aggiungere succo di limone e ghiaccio. Tritare.", badges: ["30 sec", "Vel. 9"] },
+          { text: "Mantecare aiutandosi con la spatola.", badges: ["30 sec", "Vel. 5"] }
+        ],
+        tip: "Perfetto come digestivo fresco a fine pasto."
+      },
+      {
+        id: "lemonade-limone",
+        category: "Bevande",
+        title: "Limonata fresca TM6",
+        prep: "2 min",
+        total: "3 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "bicchieri",
+        kcal: "85 kcal / bicchiere",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 2, unit: "", name: "limoni bio interi lavati e tagliati a metà" },
+          { qty: 100, unit: "g", name: "zucchero" },
+          { qty: 800, unit: "g", name: "acqua fredda" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale i limoni, lo zucchero e 400 g di acqua. Frullare con colpo deciso.", badges: ["2 sec", "Vel. 10"] },
+          { text: "Filtrare usando il cestello direttamente dentro una caraffa.", badges: [] },
+          { text: "Aggiungere la restante acqua fredda e cubetti di ghiaccio.", badges: [] }
+        ],
+        tip: "Non superare i 2 secondi di frullatura per non rendere amara la scorza."
+      },
+      {
+        id: "hummus-ceci",
+        category: "Basi e Salse",
+        title: "Hummus di ceci",
+        prep: "5 min",
+        total: "5 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "190 kcal / porzione",
+        tools: "Spatola",
+        ingredients: [
+          { qty: 400, unit: "g", name: "ceci cotti ben scolati" },
+          { qty: 40, unit: "g", name: "tahina (pasta di sesamo)" },
+          { qty: 1, unit: "spicchio", name: "aglio" },
+          { qty: 30, unit: "g", name: "succo di limone" },
+          { qty: 40, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 1, unit: "cucchiaino", name: "cumino e sale" }
+        ],
+        steps: [
+          { text: "Mettere tutti gli ingredienti nel boccale e frullare.", badges: ["30 sec", "Vel. 7"] },
+          { text: "Riunire sul fondo con la spatola e frullare ancora se necessario.", badges: ["20 sec", "Vel. 7"] }
+        ],
+        tip: "Aggiungi 1-2 cucchiai di acqua fredda per renderlo ancora più soffice."
+      },
+      {
+        id: "salsa-tonnata",
+        category: "Basi e Salse",
+        title: "Salsa tonnata",
+        prep: "5 min",
+        total: "5 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "260 kcal / porzione",
+        tools: "Spatola",
+        ingredients: [
+          { qty: 200, unit: "g", name: "tonno sott'olio sgocciolato" },
+          { qty: 2, unit: "", name: "uova sode" },
+          { qty: 2, unit: "cucchiai", name: "capperi dissalati" },
+          { qty: 2, unit: "filetti", name: "acciughe" },
+          { qty: 100, unit: "g", name: "maionese" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale tonno, uova sode, capperi, acciughe e maionese. Frullare.", badges: ["30 sec", "Vel. 7"] },
+          { text: "Riunire sul fondo con la spatola e omogeneizzare.", badges: ["10 sec", "Vel. 6"] }
+        ],
+        tip: "Ideale per il vitello tonnato o per farcire tramezzini e tartine."
+      },
+      {
+        id: "ragu-lenticchie",
+        category: "Basi e Salse",
+        title: "Ragù di lenticchie",
+        prep: "10 min",
+        total: "40 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "240 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 40, unit: "g", name: "carota" },
+          { qty: 40, unit: "g", name: "sedano" },
+          { qty: 40, unit: "g", name: "cipolla" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 250, unit: "g", name: "lenticchie rosse decorticate" },
+          { qty: 400, unit: "g", name: "passata di pomodoro" },
+          { qty: 300, unit: "g", name: "acqua" },
+          { qty: 1, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Tritare carota, sedano e cipolla.", badges: ["5 sec", "Vel. 7"] },
+          { text: "Aggiungere olio e insaporire.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Unire lenticchie, passata, acqua e sale. Cuocere.", badges: ["25 min", "100°C", "Antiorario", "Vel. Soft"] }
+        ],
+        tip: "Un'alternativa vegetale velocissima e ricca di proteine."
+      },
+      {
+        id: "zucchine-trifolate",
+        category: "Contorni",
+        title: "Zucchine trifolate",
+        prep: "5 min",
+        total: "20 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "95 kcal / porzione",
+        tools: "Spatola",
+        ingredients: [
+          { qty: 600, unit: "g", name: "zucchine a rondelle o cubetti" },
+          { qty: 1, unit: "spicchio", name: "aglio" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 1, unit: "ciuffo", name: "prezzemolo fresco" },
+          { qty: 1, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Insaporire aglio e olio nel boccale.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Aggiungere le zucchine e il sale. Cuocere senza misurino.", badges: ["12 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Completare con prezzemolo tritato fresco e servire.", badges: [] }
+        ],
+        tip: "Se le preferisci più croccanti, riduci la cottura a 9 minuti."
+      },
+      {
+        id: "peperonata",
+        category: "Contorni",
+        title: "Peperonata classica",
+        prep: "10 min",
+        total: "35 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "130 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 500, unit: "g", name: "peperoni misti a listarelle" },
+          { qty: 80, unit: "g", name: "cipolla a fettine" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 250, unit: "g", name: "pomodori pelati o datterini" },
+          { qty: 1, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Insaporire cipolla e olio nel boccale.", badges: ["3 min", "120°C", "Antiorario", "Vel. 1"] },
+          { text: "Aggiungere peperoni, pomodori e sale. Cuocere con cestello.", badges: ["25 min", "100°C", "Antiorario", "Vel. Soft"] }
+        ],
+        tip: "Buonissima anche tiepida o fredda su fette di pane tostato."
+      },
+      {
+        id: "risotto-limone",
+        category: "Primi",
+        title: "Risotto al limone",
+        prep: "5 min",
+        total: "30 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "415 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 50, unit: "g", name: "Parmigiano Reggiano" },
+          { qty: 40, unit: "g", name: "scalogno" },
+          { qty: 40, unit: "g", name: "burro" },
+          { qty: 320, unit: "g", name: "riso Carnaroli" },
+          { qty: 1, unit: "", name: "limone bio (scorza e succo)" },
+          { qty: 750, unit: "g", name: "acqua calda" },
+          { qty: 1, unit: "cucchiaino", name: "dado vegetale" }
+        ],
+        steps: [
+          { text: "Grattugiare il Parmigiano e tenere da parte.", badges: ["10 sec", "Vel. 10"] },
+          { text: "Tritare lo scalogno.", badges: ["5 sec", "Vel. 5"] },
+          { text: "Aggiungere metà del burro e insaporire.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Unire il riso e tostare.", badges: ["3 min", "120°C", "Antiorario", "Vel. 1"] },
+          { text: "Aggiungere succo di limone, acqua e dado. Cuocere.", badges: ["14 min", "100°C", "Antiorario", "Vel. 1"] },
+          { text: "Mantecare con il burro rimasto, Parmigiano e scorza di limone.", badges: [] }
+        ],
+        tip: "Un pizzico di timo fresco esalta ancora di più il profumo del limone."
+      },
+      {
+        id: "risotto-mare",
+        category: "Pesce",
+        title: "Risotto ai frutti di mare",
+        prep: "15 min",
+        total: "40 min",
+        difficulty: "Media",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "420 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 400, unit: "g", name: "frutti di mare misti puliti" },
+          { qty: 1, unit: "spicchio", name: "aglio" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 320, unit: "g", name: "riso Carnaroli" },
+          { qty: 80, unit: "g", name: "vino bianco secco" },
+          { qty: 700, unit: "g", name: "acqua o fumetto di pesce" },
+          { qty: 150, unit: "g", name: "pomodorini datterini" },
+          { qty: 1, unit: "ciuffo", name: "prezzemolo fresco" },
+          { qty: 1, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Insaporire aglio e olio nel boccale.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Aggiungere il riso e tostare senza misurino.", badges: ["3 min", "120°C", "Antiorario", "Vel. 1"] },
+          { text: "Sfumare con il vino bianco senza misurino.", badges: ["1 min", "100°C", "Antiorario", "Vel. 1"] },
+          { text: "Unire acqua, pomodorini e sale. Cuocere con il cestello al posto del misurino.", badges: ["10 min", "100°C", "Antiorario", "Vel. 1"] },
+          { text: "Aggiungere i frutti di mare e completare la cottura.", badges: ["4 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Mantecare con un filo d'olio e prezzemolo tritato fresco.", badges: [] }
+        ],
+        tip: "Aggiungi i frutti di mare solo negli ultimi minuti per mantenerli tenerissimi."
+      },
+      {
+        id: "orata-varoma",
+        category: "Pesce",
+        title: "Orata al vapore con patate",
+        prep: "10 min",
+        total: "30 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "310 kcal / porzione",
+        tools: "Varoma, carta forno",
+        ingredients: [
+          { qty: 4, unit: "filetti", name: "orata (o branzino)" },
+          { qty: 400, unit: "g", name: "patate a fettine sottili" },
+          { qty: 500, unit: "g", name: "acqua per la cottura a vapore" },
+          { qty: 1, unit: "", name: "limone" },
+          { qty: 1, unit: "ciuffo", name: "prezzemolo fresco" },
+          { qty: 1, unit: "pizzico", name: "sale" }
+        ],
+        steps: [
+          { text: "Mettere l'acqua nel boccale. Disporre le patate nel recipiente del Varoma e l'orata sul vassoio.", badges: [] },
+          { text: "Cuocere a vapore.", badges: ["20 min", "Varoma", "Vel. 1"] },
+          { text: "Servire con un filo d'olio extravergine, limone e prezzemolo.", badges: [] }
+        ],
+        tip: "Basta un foglio di carta forno bagnata sul vassoio del Varoma per non far attaccare i filetti."
+      },
+      {
+        id: "gamberi-curry",
+        category: "Pesce",
+        title: "Gamberi al curry e latte di cocco",
+        prep: "10 min",
+        total: "25 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "310 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 500, unit: "g", name: "code di gamberi sgusciate" },
+          { qty: 1, unit: "cipolla", name: "media a pezzi" },
+          { qty: 20, unit: "g", name: "olio extravergine" },
+          { qty: 2, unit: "cucchiaini", name: "curry in polvere" },
+          { qty: 250, unit: "g", name: "latte di cocco" },
+          { qty: 1, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Tritare la cipolla.", badges: ["5 sec", "Vel. 5"] },
+          { text: "Aggiungere olio e curry, insaporire.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Unire il latte di cocco e il sale, cuocere.", badges: ["6 min", "100°C", "Vel. 1"] },
+          { text: "Aggiungere i gamberi e terminare la cottura.", badges: ["5 min", "100°C", "Antiorario", "Vel. Soft"] }
+        ],
+        tip: "Ottimo servito con riso basmati cotto a vapore."
+      },
+      {
+        id: "scaloppine-funghi",
+        category: "Carne",
+        title: "Scaloppine ai funghi cremose",
+        prep: "10 min",
+        total: "30 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "330 kcal / porzione",
+        tools: "Varoma",
+        ingredients: [
+          { qty: 500, unit: "g", name: "fettine di vitello o pollo infarinate" },
+          { qty: 300, unit: "g", name: "funghi champignon a fettine" },
+          { qty: 1, unit: "spicchio", name: "aglio" },
+          { qty: 30, unit: "g", name: "burro" },
+          { qty: 80, unit: "g", name: "vino bianco secco" },
+          { qty: 100, unit: "g", name: "panna da cucina" },
+          { qty: 1, unit: "pizzico", name: "sale e pepe" }
+        ],
+        steps: [
+          { text: "Insaporire aglio e burro nel boccale.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Aggiungere i funghi e rosolare.", badges: ["8 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Sfumare con vino bianco, poi aggiungere la panna e cuocere.", badges: ["6 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Versare la salsa calda sulle fettine rosolate o cotte nel Varoma.", badges: [] }
+        ],
+        tip: "Una spolverata di prezzemolo fresco lega tutti i sapori."
+      },
+      {
+        id: "bocconcini-birra",
+        category: "Carne",
+        title: "Bocconcini di maiale alla birra",
+        prep: "10 min",
+        total: "50 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "380 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 600, unit: "g", name: "bocconcini di lonza o spalla di maiale" },
+          { qty: 30, unit: "g", name: "farina 00" },
+          { qty: 60, unit: "g", name: "cipolla" },
+          { qty: 30, unit: "g", name: "olio extravergine" },
+          { qty: 250, unit: "g", name: "birra chiara" },
+          { qty: 1, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Tritare la cipolla.", badges: ["5 sec", "Vel. 5"] },
+          { text: "Aggiungere olio e carne infarinata, insaporire.", badges: ["5 min", "120°C", "Antiorario", "Vel. Soft"] },
+          { text: "Versare la birra e il sale, cuocere con il cestello.", badges: ["30 min", "100°C", "Antiorario", "Vel. Soft"] }
+        ],
+        tip: "La birra ambrata dona un aroma ancora più deciso e dolce."
+      },
+      {
+        id: "polpettone-vapore",
+        category: "Carne",
+        title: "Polpettone farcito al vapore",
+        prep: "15 min",
+        total: "50 min",
+        difficulty: "Media",
+        baseServings: 6,
+        unit: "porzioni",
+        kcal: "360 kcal / porzione",
+        tools: "Varoma, carta forno",
+        ingredients: [
+          { qty: 500, unit: "g", name: "carne macinata mista" },
+          { qty: 1, unit: "", name: "uovo" },
+          { qty: 50, unit: "g", name: "Parmigiano grattugiato" },
+          { qty: 50, unit: "g", name: "pangrattato" },
+          { qty: 100, unit: "g", name: "prosciutto cotto a fette" },
+          { qty: 100, unit: "g", name: "scamorza o provola a fette" },
+          { qty: 1, unit: "cucchiaino", name: "sale" },
+          { qty: 500, unit: "g", name: "acqua per il vapore" }
+        ],
+        steps: [
+          { text: "Amalgamare carne, uovo, Parmigiano, pangrattato e sale.", badges: ["30 sec", "Vel. 4"] },
+          { text: "Stendere il composto su carta forno, farcire con prosciutto e scamorza e arrotolare formando una caramella.", badges: [] },
+          { text: "Mettere l'acqua nel boccale e cuocere il polpettone nel Varoma.", badges: ["35 min", "Varoma", "Vel. 1"] }
+        ],
+        tip: "Lascia riposare 10 minuti prima di affettarlo così il formaggio resta dentro."
+      },
+      {
+        id: "cheesecake-fredda",
+        category: "Dolci al cucchiaio",
+        title: "Cheesecake fredda ai frutti di bosco",
+        prep: "20 min",
+        total: "25 min",
+        difficulty: "Facile",
+        baseServings: 8,
+        unit: "fette",
+        kcal: "340 kcal / fetta",
+        tools: "Tortiera a cerniera Ø 22 cm",
+        ingredients: [
+          { qty: 200, unit: "g", name: "biscotti secchi (tipo Digestive)" },
+          { qty: 100, unit: "g", name: "burro fuso" },
+          { qty: 250, unit: "g", name: "formaggio spalmabile" },
+          { qty: 250, unit: "g", name: "panna fresca da montare" },
+          { qty: 80, unit: "g", name: "zucchero a velo" },
+          { qty: 200, unit: "g", name: "confettura ai frutti di bosco" }
+        ],
+        steps: [
+          { text: "Tritare finemente i biscotti secchi.", badges: ["10 sec", "Vel. 8"] },
+          { text: "Aggiungere il burro fuso e amalgamare. Compattare sul fondo della tortiera e mettere in frigo.", badges: ["15 sec", "Vel. 4"] },
+          { text: "Montare formaggio, panna e zucchero a velo fino a ottenere una crema soda.", badges: ["2 min", "Vel. 4"] },
+          { text: "Versare sulla base di biscotti e far rassodare in frigo 4 ore. Decorare con confettura.", badges: ["Riposo 4 h"] }
+        ],
+        tip: "Per un taglio perfetto passa un coltello a lama liscia in acqua calda."
+      },
+      {
+        id: "creme-caramel",
+        category: "Dolci al cucchiaio",
+        title: "Creme caramel al vapore",
+        prep: "10 min",
+        total: "45 min",
+        difficulty: "Media",
+        baseServings: 6,
+        unit: "porzioni",
+        kcal: "240 kcal / porzione",
+        tools: "Varoma, stampini in alluminio",
+        ingredients: [
+          { qty: 500, unit: "g", name: "latte intero" },
+          { qty: 4, unit: "", name: "uova intere" },
+          { qty: 120, unit: "g", name: "zucchero" },
+          { qty: 1, unit: "cucchiaino", name: "estratto di vaniglia" },
+          { qty: 50, unit: "g", name: "caramello pronto (o zucchero caramellato)" },
+          { qty: 600, unit: "g", name: "acqua per il vapore" }
+        ],
+        steps: [
+          { text: "Distribuire il caramello sul fondo di 6 stampini monoporzione.", badges: [] },
+          { text: "Mescolare latte, uova, zucchero e vaniglia nel boccale.", badges: ["20 sec", "Vel. 4"] },
+          { text: "Versare negli stampini, coprire con alluminio e sistemare nel Varoma.", badges: [] },
+          { text: "Cuocere a vapore con 600 g di acqua nel boccale.", badges: ["35 min", "Varoma", "Vel. 1"] }
+        ],
+        tip: "Sforma gli stampini solo quando sono completamente freddi di frigorifero."
+      },
+      {
+        id: "budino-cioccolato",
+        category: "Dolci al cucchiaio",
+        title: "Budino al cioccolato fatto in casa",
+        prep: "5 min",
+        total: "15 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "225 kcal / porzione",
+        tools: "Coppette monoporzione",
+        ingredients: [
+          { qty: 500, unit: "g", name: "latte intero" },
+          { qty: 80, unit: "g", name: "zucchero" },
+          { qty: 40, unit: "g", name: "cacao amaro in polvere" },
+          { qty: 40, unit: "g", name: "amido di mais (maizena)" },
+          { qty: 50, unit: "g", name: "cioccolato fondente" }
+        ],
+        steps: [
+          { text: "Mettere tutti gli ingredienti nel boccale e tritare il cioccolato.", badges: ["10 sec", "Vel. 8"] },
+          { text: "Cuocere fino a ottenere un budino liscio e denso.", badges: ["8 min", "90°C", "Vel. 4"] },
+          { text: "Versare nelle coppette e far raffreddare in frigorifero almeno 3 ore.", badges: ["Riposo 3 h"] }
+        ],
+        tip: "Buonissimo anche con un cucchiaino di panna montata sopra."
+      },
+      {
+        id: "pasta-tonno-limone",
+        category: "Primi",
+        title: "Penne cremose tonno e limone",
+        prep: "5 min",
+        total: "20 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "430 kcal / porzione",
+        tools: "Spatola",
+        ingredients: [
+          { qty: 320, unit: "g", name: "penne o mezze maniche" },
+          { qty: 200, unit: "g", name: "tonno sott'olio sgocciolato" },
+          { qty: 100, unit: "g", name: "formaggio spalmabile" },
+          { qty: 1, unit: "", name: "limone bio (scorza grattugiata)" },
+          { qty: 700, unit: "g", name: "acqua calda" },
+          { qty: 1, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Portare a bollore l'acqua con il sale nel boccale.", badges: ["7 min", "100°C", "Vel. 1"] },
+          { text: "Aggiungere la pasta e cuocere per il tempo indicato sulla confezione.", badges: ["10 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Unire tonno sgocciolato, formaggio spalmabile e scorza di limone. Mantecare.", badges: ["1 min", "Antiorario", "Vel. 1"] }
+        ],
+        tip: "Pronta in una sola pentola: aggiungi pepe nero macinato fresco prima di servire."
+      },
+      {
+        id: "penne-boscaiola",
+        category: "Primi",
+        title: "Penne alla boscaiola",
+        prep: "10 min",
+        total: "30 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "510 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 320, unit: "g", name: "penne rigate" },
+          { qty: 200, unit: "g", name: "salsiccia sgranata" },
+          { qty: 200, unit: "g", name: "funghi champignon a fettine" },
+          { qty: 100, unit: "g", name: "piselli" },
+          { qty: 200, unit: "g", name: "panna da cucina" },
+          { qty: 40, unit: "g", name: "cipolla" },
+          { qty: 20, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 1, unit: "pizzico", name: "sale" }
+        ],
+        steps: [
+          { text: "Tritare la cipolla.", badges: ["5 sec", "Vel. 5"] },
+          { text: "Aggiungere olio e salsiccia sgranata, rosolare.", badges: ["5 min", "120°C", "Antiorario", "Vel. Soft"] },
+          { text: "Unire funghi, piselli e sale, cuocere.", badges: ["10 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Aggiungere la panna e amalgamare, poi condire la pasta cotta al dente.", badges: ["3 min", "90°C", "Antiorario", "Vel. Soft"] }
+        ],
+        tip: "Puoi aggiungere 2 cucchiai di passata di pomodoro per una versione rosata."
+      },
+      {
+        id: "vellutata-piselli",
+        category: "Zuppe e Vellutate",
+        title: "Vellutata di piselli e menta",
+        prep: "5 min",
+        total: "25 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "175 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 500, unit: "g", name: "piselli surgelati" },
+          { qty: 150, unit: "g", name: "patate a cubetti" },
+          { qty: 50, unit: "g", name: "cipolla" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 500, unit: "g", name: "acqua" },
+          { qty: 1, unit: "cucchiaino", name: "dado vegetale" },
+          { qty: 6, unit: "foglie", name: "menta fresca" }
+        ],
+        steps: [
+          { text: "Tritare la cipolla.", badges: ["5 sec", "Vel. 5"] },
+          { text: "Aggiungere olio e insaporire.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Unire piselli, patate, acqua e dado. Cuocere con il cestello.", badges: ["18 min", "100°C", "Vel. 1"] },
+          { text: "Aggiungere le foglie di menta e frullare gradualmente fino a rendere vellutata.", badges: ["1 min", "Vel. 10"] }
+        ],
+        tip: "Servila con crostini croccanti o una cucchiaiata di ricotta fresca."
+      },
+      {
+        id: "muffin-cioccolato",
+        category: "Dolci",
+        title: "Muffin con gocce di cioccolato",
+        prep: "10 min",
+        total: "35 min",
+        difficulty: "Facile",
+        baseServings: 12,
+        unit: "muffin",
+        kcal: "240 kcal / muffin",
+        tools: "Stampo da muffin, pirottini",
+        ingredients: [
+          { qty: 250, unit: "g", name: "farina tipo 00" },
+          { qty: 150, unit: "g", name: "zucchero" },
+          { qty: 2, unit: "", name: "uova" },
+          { qty: 120, unit: "g", name: "latte" },
+          { qty: 80, unit: "g", name: "olio di semi di girasole" },
+          { qty: 12, unit: "g", name: "lievito per dolci" },
+          { qty: 100, unit: "g", name: "gocce di cioccolato fondente" }
+        ],
+        steps: [
+          { text: "Preriscaldare il forno a 180°C e preparare i pirottini.", badges: ["Forno 180°C"] },
+          { text: "Mettere nel boccale uova, zucchero, latte, olio, farina e lievito. Mescolare.", badges: ["30 sec", "Vel. 5"] },
+          { text: "Aggiungere le gocce di cioccolato e mescolare delicatamente.", badges: ["10 sec", "Antiorario", "Vel. 2"] },
+          { text: "Riempire i pirottini per 2/3 e cuocere in forno statico.", badges: ["20 min 180°C"] }
+        ],
+        tip: "Infarina leggermente le gocce di cioccolato prima di aggiungerle così non affondano."
+      },
+      {
+        id: "smoothie-frutti-bosco",
+        category: "Bevande",
+        title: "Smoothie ai frutti di bosco e yogurt",
+        prep: "3 min",
+        total: "5 min",
+        difficulty: "Facile",
+        baseServings: 2,
+        unit: "bicchieri",
+        kcal: "155 kcal / bicchiere",
+        tools: "Nessun accessorio speciale",
+        ingredients: [
+          { qty: 200, unit: "g", name: "frutti di bosco congelati" },
+          { qty: 150, unit: "g", name: "yogurt greco o bianco" },
+          { qty: 150, unit: "g", name: "latte (o bevanda vegetale)" },
+          { qty: 1, unit: "cucchiaio", name: "miele" }
+        ],
+        steps: [
+          { text: "Mettere tutti gli ingredienti nel boccale e frullare fino a ottenere una consistenza cremosa.", badges: ["40 sec", "Vel. 8"] },
+          { text: "Versare nei bicchieri e gustare subito.", badges: [] }
+        ],
+        tip: "Puoi aggiungere mezza banana per una dolcezza naturale senza miele."
+      },
+      {
+        id: "grissini-olio",
+        category: "Lievitati",
+        title: "Grissini croccanti all'olio",
+        prep: "15 min",
+        total: "45 min",
+        difficulty: "Facile",
+        baseServings: 20,
+        unit: "grissini",
+        kcal: "70 kcal / grissino",
+        tools: "Teglia, carta forno",
+        ingredients: [
+          { qty: 130, unit: "g", name: "acqua" },
+          { qty: 10, unit: "g", name: "lievito di birra fresco" },
+          { qty: 250, unit: "g", name: "farina tipo 0" },
+          { qty: 35, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 1, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Sciogliere il lievito nell'acqua tiepida.", badges: ["1 min", "37°C", "Vel. 2"] },
+          { text: "Aggiungere farina, olio e sale, impastare.", badges: ["2 min", "Modalità Spiga"] },
+          { text: "Stendere a bastoncini sottili sulla teglia e far riposare 15 minuti.", badges: ["Riposo 15 min"] },
+          { text: "Cuocere in forno caldo fino a doratura.", badges: ["Forno 200°C", "15 min"] }
+        ],
+        tip: "Ottimi cosparsi di semi di sesamo o rosmarino tritato."
+      },
+      {
+        id: "succo-frutta",
+        category: "Bevande",
+        title: "Succo di frutta (TM6)",
+        prep: "10 min",
+        total: "25 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "bicchieri",
+        kcal: "115 kcal / bicchiere",
+        tools: "Bottiglia di vetro",
+        ingredients: [
+          { qty: 500, unit: "g", name: "frutta fresca sbucciata e a pezzi (pesche, pere o albicocche)" },
+          { qty: 80, unit: "g", name: "zucchero" },
+          { qty: 20, unit: "g", name: "succo di limone" },
+          { qty: 500, unit: "g", name: "acqua" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale la frutta a pezzi, lo zucchero, il succo di limone e 250 g di acqua. Cuocere.", badges: ["10 min", "100°C", "Vel. 1"] },
+          { text: "Omogeneizzare gradualmente portando la velocità fino a 10.", badges: ["1 min", "Vel. 10"] },
+          { text: "Aggiungere la restante acqua fredda e mescolare.", badges: ["20 sec", "Vel. 4"] },
+          { text: "Trasferire in bottiglia, lasciar raffreddare e conservare in frigorifero (consumare entro 2-3 giorni).", badges: [] }
+        ],
+        tip: "Regola la quantità di acqua finale per ottenere un succo più denso tipo nettare o più leggero."
+      },
+      {
+        id: "panettone",
+        category: "Lievitati",
+        title: "Panettone fatto in casa",
+        prep: "30 min",
+        total: "5 h 30 min",
+        difficulty: "Difficile",
+        baseServings: 12,
+        unit: "fette",
+        kcal: "360 kcal / fetta",
+        tools: "Stampo da panettone da 1 kg, forno, stecchini lunghi",
+        ingredients: [
+          { qty: 100, unit: "g", name: "latte intero" },
+          { qty: 15, unit: "g", name: "lievito di birra fresco" },
+          { qty: 450, unit: "g", name: "farina manitoba" },
+          { qty: 130, unit: "g", name: "zucchero" },
+          { qty: 3, unit: "", name: "uova intere" },
+          { qty: 3, unit: "", name: "tuorli d'uovo" },
+          { qty: 140, unit: "g", name: "burro morbido a pezzi" },
+          { qty: 1, unit: "", name: "arancia bio (scorza grattugiata)" },
+          { qty: 1, unit: "cucchiaino", name: "estratto di vaniglia" },
+          { qty: 1, unit: "pizzico", name: "sale" },
+          { qty: 120, unit: "g", name: "uvetta ammollata e strizzata" },
+          { qty: 80, unit: "g", name: "canditi misti (o gocce di cioccolato)" }
+        ],
+        steps: [
+          { text: "Sciogliere il lievito nel latte con 1 cucchiaino di zucchero.", badges: ["2 min", "37°C", "Vel. 2"] },
+          { text: "Aggiungere 100 g di farina manitoba e mescolare. Lasciar lievitare il lievitino nel boccale per 45 minuti.", badges: ["30 sec", "Vel. 4", "Lievitazione 45 min"] },
+          { text: "Unire la restante farina, zucchero, uova, tuorli, scorza d'arancia, vaniglia e sale. Impastare.", badges: ["4 min", "Modalità Spiga"] },
+          { text: "Aggiungere il burro morbido poco alla volta dal foro del coperchio continuando a impastare fino a incordatura.", badges: ["4 min", "Modalità Spiga"] },
+          { text: "Incorporare uvetta e canditi.", badges: ["1 min", "Modalità Spiga"] },
+          { text: "Trasferire l'impasto nello stampo da panettone, coprire e far lievitare in luogo tiepido fino a raggiungere il bordo (circa 3 ore).", badges: ["Lievitazione 3 h"] },
+          { text: "Praticare un taglio a croce in superficie con una noce di burro al centro e cuocere in forno statico a 170°C per circa 50 minuti (coprendo con alluminio se scurisce troppo).", badges: ["Forno 170°C", "50 min"] },
+          { text: "Infilzare la base con due stecchini lunghi e far raffreddare capovolto per almeno 4 ore prima di servire.", badges: ["Riposo 4 h"] }
+        ],
+        tip: "Raffreddare il panettone a testa in giù impedisce che la cupola collassi mantenendolo alto e soffice."
+      },
+      {
+        id: "zuppa-curcuma",
+        category: "Zuppe e Vellutate",
+        title: "Zuppa al profumo di curcuma",
+        prep: "10 min",
+        total: "40 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "270 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 50, unit: "g", name: "cipolla o scalogno" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 1, unit: "cucchiaino", name: "curcuma in polvere" },
+          { qty: 250, unit: "g", name: "zucca a dadini" },
+          { qty: 150, unit: "g", name: "broccoli o cavolo nero a cimette" },
+          { qty: 180, unit: "g", name: "miglio o orzo perlato sciacquato" },
+          { qty: 800, unit: "g", name: "acqua" },
+          { qty: 1, unit: "cucchiaino", name: "dado vegetale" },
+          { qty: 1, unit: "pizzico", name: "pepe nero" }
+        ],
+        steps: [
+          { text: "Tritare la cipolla nel boccale.", badges: ["5 sec", "Vel. 5"] },
+          { text: "Aggiungere olio e curcuma, insaporire.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Unire zucca, broccoli, cereale, acqua, dado vegetale e un pizzico di pepe nero. Cuocere con il cestello al posto del misurino.", badges: ["25 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Lasciar riposare 5 minuti e servire con un filo d'olio extravergine a crudo.", badges: ["Riposo 5 min"] }
+        ],
+        tip: "Il pizzico di pepe nero aiuta ad assorbire meglio la curcuma e ne esalta il profumo."
+      },
+      {
+        id: "coleslaw",
+        category: "Contorni",
+        title: "Coleslaw (insalata di cavolo e carote)",
+        prep: "10 min",
+        total: "10 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "185 kcal / porzione",
+        tools: "Ciotola",
+        ingredients: [
+          { qty: 300, unit: "g", name: "cavolo cappuccio bianco (o viola) a pezzi" },
+          { qty: 150, unit: "g", name: "carote sbucciate a pezzi" },
+          { qty: 80, unit: "g", name: "mela croccante (facoltativa)" },
+          { qty: 80, unit: "g", name: "maionese" },
+          { qty: 60, unit: "g", name: "yogurt bianco naturale" },
+          { qty: 1, unit: "cucchiaio", name: "aceto di mele (o succo di limone)" },
+          { qty: 1, unit: "cucchiaino", name: "senape dolce" },
+          { qty: 0.5, unit: "cucchiaino", name: "sale e pepe" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale cavolo cappuccio, carote e mela. Tritare grossolanamente.", badges: ["5 sec", "Vel. 4"] },
+          { text: "Aggiungere maionese, yogurt, aceto di mele, senape, sale e pepe. Mescolare bene.", badges: ["15 sec", "Antiorario", "Vel. 3"] },
+          { text: "Trasferire in una ciotola e far riposare in frigorifero almeno 30 minuti prima di servire.", badges: ["Riposo 30 min"] }
+        ],
+        tip: "Perfetta come contorno fresco per burger, carne alla griglia o panini."
+      },
+      {
+        id: "peperoni-agrodolce",
+        category: "Contorni",
+        title: "Peperoni in agrodolce",
+        prep: "10 min",
+        total: "30 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "145 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 600, unit: "g", name: "peperoni rossi e gialli a listarelle" },
+          { qty: 100, unit: "g", name: "cipolla rossa a fettine" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 30, unit: "g", name: "aceto di vino bianco (o di mele)" },
+          { qty: 25, unit: "g", name: "zucchero (o miele)" },
+          { qty: 1, unit: "cucchiaino", name: "sale" }
+        ],
+        steps: [
+          { text: "Mettere cipolla e olio nel boccale, insaporire.", badges: ["3 min", "120°C", "Antiorario", "Vel. 1"] },
+          { text: "Aggiungere i peperoni a listarelle e il sale. Cuocere senza misurino.", badges: ["15 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Unire aceto e zucchero e terminare la cottura con il cestello al posto del misurino.", badges: ["5 min", "Varoma", "Antiorario", "Vel. Soft"] },
+          { text: "Servire caldi o a temperatura ambiente.", badges: [] }
+        ],
+        tip: "Puoi aggiungere una manciata di pinoli tostati e olive taggiasche a fine cottura."
+      },
+      {
+        id: "insalata-pasta-salmone",
+        category: "Primi",
+        title: "Insalata di pasta con salmone e verdure",
+        prep: "15 min",
+        total: "35 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "440 kcal / porzione",
+        tools: "Varoma, ciotola capiente",
+        ingredients: [
+          { qty: 320, unit: "g", name: "pasta corta (farfalle o fusilli)" },
+          { qty: 250, unit: "g", name: "filetto di salmone fresco a cubetti (o affumicato)" },
+          { qty: 200, unit: "g", name: "zucchine a cubetti" },
+          { qty: 150, unit: "g", name: "pomodorini tagliati a metà" },
+          { qty: 1000, unit: "g", name: "acqua per cottura" },
+          { qty: 1, unit: "cucchiaino", name: "sale" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 1, unit: "", name: "limone bio (succo e scorza)" }
+        ],
+        steps: [
+          { text: "Mettere acqua e sale nel boccale, posizionare il Varoma con le zucchine e il salmone fresco. Portare a bollore e cuocere a vapore.", badges: ["15 min", "Varoma", "Vel. 1"] },
+          { text: "Togliere il Varoma e lasciar raffreddare salmone e zucchine. Cuocere la pasta nel boccale per il tempo indicato sulla confezione.", badges: ["10 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Scolare la pasta, passarla sotto acqua fredda e riunirla in una ciotola con salmone, zucchine, pomodorini, olio e limone.", badges: [] }
+        ],
+        tip: "Se usi salmone affumicato, cuoci solo le zucchine a vapore e aggiungi il salmone a crudo nella ciotola."
+      },
+      {
+        id: "pastina-minestra",
+        category: "Zuppe e Vellutate",
+        title: "Pastina da minestra fatta in casa",
+        prep: "5 min",
+        total: "15 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "260 kcal / porzione",
+        tools: "Vassoio infarinato",
+        ingredients: [
+          { qty: 200, unit: "g", name: "farina tipo 00 (o semola rimacinata)" },
+          { qty: 2, unit: "", name: "uova medie" },
+          { qty: 1, unit: "pizzico", name: "sale" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale la farina, le uova e il sale.", badges: [] },
+          { text: "Tritare fino a formare tante piccole briciole/granelli regolari (tipo grattini).", badges: ["20 sec", "Vel. 6"] },
+          { text: "Distribuire la pastina su un vassoio leggermente infarinato per farla asciugare 10 minuti, poi cuocerla direttamente nel brodo bollente per 3-4 minuti.", badges: ["Riposo 10 min"] }
+        ],
+        tip: "Puoi congelarla stesa su un vassoio e poi conservarla in un sacchetto per usarla direttamente da congelata nel brodo."
+      },
+      {
+        id: "insalata-orzo",
+        category: "Primi",
+        title: "Insalata di orzo",
+        prep: "10 min",
+        total: "40 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "365 kcal / porzione",
+        tools: "Cestello, ciotola",
+        ingredients: [
+          { qty: 280, unit: "g", name: "orzo perlato sciacquato" },
+          { qty: 1000, unit: "g", name: "acqua" },
+          { qty: 1, unit: "cucchiaino", name: "sale" },
+          { qty: 150, unit: "g", name: "pomodorini a spicchi" },
+          { qty: 150, unit: "g", name: "mozzarella o feta a cubetti" },
+          { qty: 100, unit: "g", name: "mais dolce o cetrioli a dadini" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 1, unit: "ciuffo", name: "basilico fresco" }
+        ],
+        steps: [
+          { text: "Mettere acqua e sale nel boccale, inserire il cestello con l'orzo perlato sciacquato e cuocere.", badges: ["28 min", "100°C", "Vel. 4"] },
+          { text: "Scolare il cestello, sciacquare l'orzo sotto acqua fredda per fermare la cottura e farlo raffreddare bene.", badges: [] },
+          { text: "Condire in una ciotola con pomodorini, formaggio a cubetti, mais, olio extravergine e basilico spezzettato.", badges: [] }
+        ],
+        tip: "Preparala con qualche ora di anticipo: fredda di frigorifero è ancora più buona."
+      },
+      {
+        id: "couscous-vegetariano",
+        category: "Primi",
+        title: "Couscous vegetariano",
+        prep: "15 min",
+        total: "35 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "350 kcal / porzione",
+        tools: "Varoma, ciotola capiente",
+        ingredients: [
+          { qty: 250, unit: "g", name: "couscous precotto" },
+          { qty: 250, unit: "g", name: "acqua calda (per reidratare il couscous)" },
+          { qty: 150, unit: "g", name: "zucchine a cubetti" },
+          { qty: 150, unit: "g", name: "carote a cubetti" },
+          { qty: 150, unit: "g", name: "peperoni a cubetti" },
+          { qty: 150, unit: "g", name: "ceci cotti scolati" },
+          { qty: 500, unit: "g", name: "acqua (per cottura a vapore)" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 1, unit: "cucchiaino", name: "curry o curcuma e sale" }
+        ],
+        steps: [
+          { text: "Mettere 500 g di acqua nel boccale, disporre zucchine, carote e peperoni nel Varoma e cuocere a vapore.", badges: ["18 min", "Varoma", "Vel. 1"] },
+          { text: "Mettere il couscous in una ciotola con 1 cucchiaio di olio, spezie e sale. Versare sopra 250 g di acqua calda, coprire e lasciar gonfiare 5 minuti.", badges: ["Riposo 5 min"] },
+          { text: "Sgranare il couscous con una forchetta e mescolarlo con le verdure al vapore, i ceci e il restante olio extravergine.", badges: [] }
+        ],
+        tip: "Ottimo sia caldo che freddo, arricchito con foglioline di menta fresca o succo di limone."
+      },
+      {
+        id: "granita-menta",
+        category: "Bevande",
+        title: "Granita alla menta",
+        prep: "5 min",
+        total: "5 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "bicchieri",
+        kcal: "95 kcal / bicchiere",
+        tools: "Spatola",
+        ingredients: [
+          { qty: 500, unit: "g", name: "cubetti di ghiaccio" },
+          { qty: 120, unit: "g", name: "sciroppo alla menta" },
+          { qty: 50, unit: "g", name: "acqua fredda" },
+          { qty: 20, unit: "g", name: "succo di limone (facoltativo)" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale i cubetti di ghiaccio, lo sciroppo alla menta, l'acqua e il succo di limone.", badges: [] },
+          { text: "Tritare finemente aiutandosi con la spatola inserita nel foro del coperchio.", badges: ["30 sec", "Vel. 8"] },
+          { text: "Servire subito in bicchieri freddi con una fogliolina di menta fresca.", badges: [] }
+        ],
+        tip: "Per una versione ancora più golosa aggiungi un ciuffo di panna montata in superficie."
+      },
+      {
+        id: "insalata-miglio-tonno",
+        category: "Primi",
+        title: "Insalata di miglio e tonno",
+        prep: "10 min",
+        total: "30 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "375 kcal / porzione",
+        tools: "Cestello, ciotola",
+        ingredients: [
+          { qty: 250, unit: "g", name: "miglio decorticato ben sciacquato" },
+          { qty: 1000, unit: "g", name: "acqua" },
+          { qty: 1, unit: "cucchiaino", name: "sale" },
+          { qty: 200, unit: "g", name: "tonno sott'olio sgocciolato" },
+          { qty: 150, unit: "g", name: "pomodorini a pezzi" },
+          { qty: 100, unit: "g", name: "piselli cotti o carote a dadini" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" }
+        ],
+        steps: [
+          { text: "Mettere acqua e sale nel boccale, inserire il cestello con il miglio sciacquato e cuocere.", badges: ["18 min", "100°C", "Vel. 4"] },
+          { text: "Scolare il cestello, far raffreddare il miglio e sgranarlo con una forchetta in una ciotola.", badges: [] },
+          { text: "Aggiungere tonno sgocciolato, pomodorini, piselli e olio extravergine. Mescolare e servire.", badges: [] }
+        ],
+        tip: "Sciacqua sempre bene il miglio sotto acqua corrente prima di cuocerlo per togliere ogni nota amarognola."
+      },
+      {
+        id: "riso-gamberi-verdure",
+        category: "Pesce",
+        title: "Riso con gamberi e verdure",
+        prep: "10 min",
+        total: "30 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "390 kcal / porzione",
+        tools: "Cestello, Varoma",
+        ingredients: [
+          { qty: 280, unit: "g", name: "riso basmati sciacquato" },
+          { qty: 350, unit: "g", name: "code di gamberi sgusciate" },
+          { qty: 200, unit: "g", name: "zucchine a rondelle sottili" },
+          { qty: 100, unit: "g", name: "carote a julienne o piselli" },
+          { qty: 1000, unit: "g", name: "acqua" },
+          { qty: 1, unit: "cucchiaino", name: "sale" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva (o salsa di soia)" }
+        ],
+        steps: [
+          { text: "Mettere acqua e sale nel boccale, inserire il cestello con il riso basmati e posizionare il Varoma con le verdure.", badges: [] },
+          { text: "Cuocere a vapore.", badges: ["12 min", "Varoma", "Vel. 4"] },
+          { text: "Aggiungere i gamberi nel vassoio del Varoma e completare la cottura.", badges: ["6 min", "Varoma", "Vel. 4"] },
+          { text: "Riunire riso, verdure e gamberi in una padella o ciotola e condire con olio extravergine (o salsa di soia).", badges: [] }
+        ],
+        tip: "Tutto cuoce contemporaneamente su due livelli senza sporcare altre pentole."
+      },
+      {
+        id: "frullato-cioccolato-banana",
+        category: "Bevande",
+        title: "Frullato cioccolato e banana",
+        prep: "3 min",
+        total: "5 min",
+        difficulty: "Facile",
+        baseServings: 2,
+        unit: "bicchieri",
+        kcal: "210 kcal / bicchiere",
+        tools: "Nessun accessorio speciale",
+        ingredients: [
+          { qty: 2, unit: "", name: "banane mature a rondelle (meglio se fredde)" },
+          { qty: 300, unit: "g", name: "latte freddo (o bevanda vegetale)" },
+          { qty: 20, unit: "g", name: "cacao amaro in polvere" },
+          { qty: 1, unit: "cucchiaio", name: "miele o zucchero (facoltativo)" },
+          { qty: 4, unit: "", name: "cubetti di ghiaccio" }
+        ],
+        steps: [
+          { text: "Mettere tutti gli ingredienti nel boccale e frullare fino a ottenere una consistenza cremosa e schiumosa.", badges: ["40 sec", "Vel. 8"] },
+          { text: "Versare subito nei bicchieri e gustare.", badges: [] }
+        ],
+        tip: "Usa banane precedentemente tagliate e congelate per un frullato denso quasi come un milkshake."
+      },
+      {
+        id: "succo-zenzero-miele",
+        category: "Bevande",
+        title: "Succo rinvigorente allo zenzero, miele e limone",
+        prep: "5 min",
+        total: "5 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "bicchieri",
+        kcal: "75 kcal / bicchiere",
+        tools: "Cestello (per filtrare)",
+        ingredients: [
+          { qty: 20, unit: "g", name: "radice di zenzero fresco sbucciata" },
+          { qty: 2, unit: "", name: "limoni pelati a vivo (senza semi)" },
+          { qty: 1, unit: "", name: "mela sbucciata a pezzi (facoltativa)" },
+          { qty: 40, unit: "g", name: "miele" },
+          { qty: 600, unit: "g", name: "acqua fredda" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale lo zenzero, i limoni, la mela, il miele e metà dell'acqua. Frullare.", badges: ["40 sec", "Vel. 10"] },
+          { text: "Aggiungere la restante acqua e mescolare.", badges: ["10 sec", "Vel. 4"] },
+          { text: "Filtrare con il cestello in una caraffa e servire fresco.", badges: [] }
+        ],
+        tip: "Se preferisci un gusto meno piccante, riduci lo zenzero a 10 g."
+      },
+      {
+        id: "torta-della-nonna",
+        category: "Dolci",
+        title: "Torta della nonna classica",
+        prep: "25 min",
+        total: "1 h 15 min",
+        difficulty: "Media",
+        baseServings: 10,
+        unit: "fette",
+        kcal: "385 kcal / fetta",
+        tools: "Stampo Ø 24 cm, pellicola, mattarello",
+        ingredients: [
+          { qty: 300, unit: "g", name: "farina tipo 00 (per la frolla)" },
+          { qty: 120, unit: "g", name: "zucchero (per la frolla)" },
+          { qty: 130, unit: "g", name: "burro freddo a pezzi (per la frolla)" },
+          { qty: 2, unit: "", name: "uova (1 intero + 1 tuorlo per la frolla)" },
+          { qty: 500, unit: "g", name: "latte intero (per la crema)" },
+          { qty: 100, unit: "g", name: "zucchero (per la crema)" },
+          { qty: 2, unit: "", name: "uova (per la crema)" },
+          { qty: 50, unit: "g", name: "farina o amido di mais (per la crema)" },
+          { qty: 1, unit: "", name: "limone bio (scorza)" },
+          { qty: 40, unit: "g", name: "pinoli" },
+          { qty: null, unit: "q.b.", name: "zucchero a velo" }
+        ],
+        steps: [
+          { text: "Preparare la frolla impastando nel boccale farina, 120 g di zucchero, burro freddo e le uova della frolla. Avvolgere in pellicola e mettere in frigo 30 minuti.", badges: ["20 sec", "Vel. 5", "Riposo 30 min"] },
+          { text: "Preparare la crema pasticcera mettendo nel boccale latte, 100 g di zucchero, uova della crema, amido e scorza di limone. Cuocere e lasciar intiepidire.", badges: ["7 min", "90°C", "Vel. 4"] },
+          { text: "Stendere metà frolla nello stampo imburrato, versare la crema, coprire con l'altra metà di frolla sigillando i bordi e distribuire sopra i pinoli leggermente inumiditi.", badges: [] },
+          { text: "Cuocere in forno statico preriscaldato a 180°C per 35-40 minuti. Far raffreddare bene e spolverare con zucchero a velo.", badges: ["Forno 180°C", "35-40 min"] }
+        ],
+        tip: "Metti i pinoli in ammollo in acqua per 10 minuti prima di infornare così non si bruciano."
+      },
+      {
+        id: "zuppa-farro-fagioli",
+        category: "Zuppe e Vellutate",
+        title: "Zuppa di farro e fagioli",
+        prep: "10 min",
+        total: "45 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "340 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 50, unit: "g", name: "cipolla" },
+          { qty: 50, unit: "g", name: "carota" },
+          { qty: 40, unit: "g", name: "sedano" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 200, unit: "g", name: "farro perlato sciacquato" },
+          { qty: 400, unit: "g", name: "fagioli cannellini o borlotti cotti" },
+          { qty: 150, unit: "g", name: "passata di pomodoro" },
+          { qty: 800, unit: "g", name: "acqua" },
+          { qty: 1, unit: "cucchiaino", name: "dado vegetale o sale" },
+          { qty: 1, unit: "rametto", name: "rosmarino" }
+        ],
+        steps: [
+          { text: "Tritare cipolla, carota e sedano nel boccale.", badges: ["5 sec", "Vel. 7"] },
+          { text: "Aggiungere olio e rosmarino, insaporire.", badges: ["3 min", "120°C", "Vel. 1"] },
+          { text: "Unire metà dei fagioli, la passata di pomodoro, l'acqua e il dado. Frullare brevemente per rendere cremosa la base.", badges: ["10 sec", "Vel. 5"] },
+          { text: "Aggiungere il farro perlato e i restanti fagioli. Cuocere con il cestello al posto del misurino.", badges: ["30 min", "100°C", "Antiorario", "Vel. Soft"] },
+          { text: "Servire calda con un filo d'olio extravergine a crudo e pepe nero.", badges: [] }
+        ],
+        tip: "Se usi farro decorticato invece di quello perlato, tienilo prima in ammollo per qualche ora."
+      },
+      {
+        id: "riso-integrale-tonno-carciofi",
+        category: "Primi",
+        title: "Riso integrale al tonno e carciofi",
+        prep: "10 min",
+        total: "45 min",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "porzioni",
+        kcal: "410 kcal / porzione",
+        tools: "Cestello",
+        ingredients: [
+          { qty: 40, unit: "g", name: "scalogno o cipolla" },
+          { qty: 30, unit: "g", name: "olio extravergine di oliva" },
+          { qty: 250, unit: "g", name: "cuori di carciofi a spicchi (freschi o surgelati)" },
+          { qty: 280, unit: "g", name: "riso integrale" },
+          { qty: 60, unit: "g", name: "vino bianco secco" },
+          { qty: 800, unit: "g", name: "acqua calda" },
+          { qty: 1, unit: "cucchiaino", name: "dado vegetale o sale" },
+          { qty: 160, unit: "g", name: "tonno sott'olio sgocciolato" },
+          { qty: 1, unit: "ciuffo", name: "prezzemolo fresco" }
+        ],
+        steps: [
+          { text: "Tritare lo scalogno nel boccale.", badges: ["5 sec", "Vel. 5"] },
+          { text: "Aggiungere olio e carciofi a spicchi, insaporire.", badges: ["5 min", "120°C", "Antiorario", "Vel. Soft"] },
+          { text: "Unire il riso integrale e tostare senza misurino.", badges: ["2 min", "120°C", "Antiorario", "Vel. 1"] },
+          { text: "Sfumare con il vino bianco senza misurino.", badges: ["1 min", "100°C", "Antiorario", "Vel. 1"] },
+          { text: "Aggiungere acqua calda e dado, cuocere con il cestello al posto del misurino.", badges: ["30 min", "100°C", "Antiorario", "Vel. 1"] },
+          { text: "A fine cottura unire il tonno sgocciolato e il prezzemolo tritato, mescolare delicatamente e lasciar riposare 2 minuti.", badges: ["Riposo 2 min"] }
+        ],
+        tip: "Controlla i minuti indicati sulla confezione del tuo riso integrale (alcune varietà parboiled cuociono in 18-20 minuti)."
+      }
+    ];
+
+    function loadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function saveStorage(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    // Ripulisce le ricette inserite a mano o importate: nessun codice HTML nella pagina.
+    const pulisci = v => String(v ?? "").replace(/</g, "‹").replace(/>/g, "›").replace(/"/g, "”");
+    function ricettaSicura(r) {
+      const out = {
+        id: String(r.id).replace(/[^\w-]/g, ""), isCustom: true,
+        baseServings: Math.max(1, Number(r.baseServings) || 4),
+        ingredients: (r.ingredients || []).map(i => ({ qty: i.qty === null ? null : Number(i.qty) || 0, unit: pulisci(i.unit), name: pulisci(i.name) })),
+        steps: (r.steps || []).map(x => ({ text: pulisci(x.text), badges: (x.badges || []).map(pulisci) }))
+      };
+      ["category", "title", "prep", "total", "difficulty", "unit", "kcal", "tools", "tip"].forEach(k => out[k] = pulisci(r[k]));
+      return out;
+    }
+    let customRecipes = loadStorage("tm6_custom_recipes", []);
+    let recipes = [...customRecipes.map(ricettaSicura), ...builtInRecipes];
+
+    let activeIndex = 0;
+    let currentServings = recipes[0].baseServings;
+    let currentStep = 0;
+    let showAllSteps = false;
+    let showCatalog = true;
+    let selectedCategory = "Tutte";
+    let searchQuery = "";
+    let sortBy = "default";
+    let ingredientsCollapsed = false;
+    let recipeCompleted = false;
+    let wakeLock = null;
+    let timerInterval = null;
+    let timerEndTime = 0;
+    let timerRemaining = 0;
+    let toastTimeout = null;
+    let pendingDeleteId = null;
+    let pendingDeleteTimer = null;
+
+    const checkedIngredients = {};
+    const favorites = new Set(loadStorage("tm6_favorites", []));
+    const userNotes = loadStorage("tm6_notes", {});
+    let currentTheme = loadStorage("tm6_theme", "light");
+
+    const categoryOrder = [
+      "Tutte",
+      "❤️ Preferiti",
+      "⭐ Mie Ricette",
+      "Primi",
+      "Pesce",
+      "Carne",
+      "Zuppe e Vellutate",
+      "Contorni",
+      "Lievitati",
+      "Dolci",
+      "Dolci al cucchiaio",
+      "Basi e Salse",
+      "Bevande"
+    ];
+
+    const categoryDefaults = {
+      "Primi": { icon: "🍝", bg: "linear-gradient(135deg, #fef3c7, #fde68a)" },
+      "Pesce": { icon: "🐟", bg: "linear-gradient(135deg, #dbeafe, #bae6fd)" },
+      "Carne": { icon: "🥩", bg: "linear-gradient(135deg, #fee2e2, #fed7aa)" },
+      "Zuppe e Vellutate": { icon: "🥣", bg: "linear-gradient(135deg, #dcfce7, #bbf7d0)" },
+      "Contorni": { icon: "🥗", bg: "linear-gradient(135deg, #dcfce7, #86efac)" },
+      "Lievitati": { icon: "🥖", bg: "linear-gradient(135deg, #ffedd5, #fed7aa)" },
+      "Dolci": { icon: "🍰", bg: "linear-gradient(135deg, #fce7f3, #fbcfe8)" },
+      "Dolci al cucchiaio": { icon: "🍮", bg: "linear-gradient(135deg, #fef9c3, #fde047)" },
+      "Basi e Salse": { icon: "🥫", bg: "linear-gradient(135deg, #f3f4f6, #e5e7eb)" },
+      "Bevande": { icon: "🥤", bg: "linear-gradient(135deg, #ede9fe, #fbcfe8)" }
+    };
+
+    const recipePreviews = {
+      risotto: { icon: "🍚", bg: "linear-gradient(135deg, #fef3c7, #fde68a)" },
+      crescia: { icon: "🧀", bg: "linear-gradient(135deg, #ffedd5, #fed7aa)" },
+      castagnole: { icon: "🍩", bg: "linear-gradient(135deg, #fce7f3, #fbcfe8)" },
+      "castagnole-ricotta": { icon: "🍩", bg: "linear-gradient(135deg, #ffedd5, #fbcfe8)" },
+      besciamella: { icon: "🥛", bg: "linear-gradient(135deg, #f3f4f6, #e5e7eb)" },
+      ragu: { icon: "🍝", bg: "linear-gradient(135deg, #fee2e2, #fecaca)" },
+      pizza: { icon: "🍕", bg: "linear-gradient(135deg, #ffedd5, #fdba74)" },
+      margherita: { icon: "🍰", bg: "linear-gradient(135deg, #fef9c3, #fef08a)" },
+      "pasta-uovo": { icon: "🥚", bg: "linear-gradient(135deg, #fef3c7, #fcd34d)" },
+      "pure-patate": { icon: "🥔", bg: "linear-gradient(135deg, #fef9c3, #e5e7eb)" },
+      tiramisu: { icon: "☕", bg: "linear-gradient(135deg, #ede9fe, #d6d3d1)" },
+      "dado-vegetale": { icon: "🥕", bg: "linear-gradient(135deg, #dcfce7, #bbf7d0)" },
+      "gelato-fragola": { icon: "🍓", bg: "linear-gradient(135deg, #ffe4e6, #fda4af)" },
+      "crema-pasticcera": { icon: "🍮", bg: "linear-gradient(135deg, #fef9c3, #fde047)" },
+      "pesto-genovese": { icon: "🌿", bg: "linear-gradient(135deg, #dcfce7, #86efac)" },
+      "vellutata-zucca": { icon: "🎃", bg: "linear-gradient(135deg, #ffedd5, #fb923c)" },
+      "crostata-marmellata": { icon: "🥧", bg: "linear-gradient(135deg, #fee2e2, #fca5a5)" },
+      "torta-cioccolato": { icon: "🍫", bg: "linear-gradient(135deg, #e7e5e4, #a8a29e)" },
+      "parmigiana-melanzane": { icon: "🍆", bg: "linear-gradient(135deg, #fee2e2, #f87171)" },
+      "brodo-vegetale": { icon: "🥣", bg: "linear-gradient(135deg, #fef9c3, #bbf7d0)" },
+      maionese: { icon: "🥚", bg: "linear-gradient(135deg, #fefce8, #fde68a)" },
+      "sugo-pomodoro": { icon: "🍅", bg: "linear-gradient(135deg, #fee2e2, #fca5a5)" },
+      "risotto-funghi": { icon: "🍄", bg: "linear-gradient(135deg, #e7e5e4, #d6d3d1)" },
+      "risotto-zafferano": { icon: "🌼", bg: "linear-gradient(135deg, #fef9c3, #fde047)" },
+      "risotto-zucchine": { icon: "🥒", bg: "linear-gradient(135deg, #dcfce7, #bbf7d0)" },
+      carbonara: { icon: "🥓", bg: "linear-gradient(135deg, #fef3c7, #fdba74)" },
+      "lasagne-bolognese": { icon: "🥘", bg: "linear-gradient(135deg, #fee2e2, #fb923c)" },
+      "gnocchi-patate": { icon: "🥔", bg: "linear-gradient(135deg, #fefce8, #e5e7eb)" },
+      "pasta-e-fagioli": { icon: "🍲", bg: "linear-gradient(135deg, #ffedd5, #fed7aa)" },
+      "minestrone-verdure": { icon: "🥬", bg: "linear-gradient(135deg, #dcfce7, #a7f3d0)" },
+      "polpette-sugo": { icon: "🍖", bg: "linear-gradient(135deg, #fee2e2, #f87171)" },
+      "pollo-limone": { icon: "🍋", bg: "linear-gradient(135deg, #fef9c3, #fde68a)" },
+      "spezzatino-patate": { icon: "🥩", bg: "linear-gradient(135deg, #fed7aa, #d6d3d1)" },
+      "arista-latte": { icon: "🍖", bg: "linear-gradient(135deg, #f3f4f6, #fde68a)" },
+      "salmone-varoma": { icon: "🐟", bg: "linear-gradient(135deg, #ffe4e6, #fed7aa)" },
+      "focaccia-genovese": { icon: "🥖", bg: "linear-gradient(135deg, #fef3c7, #e5e7eb)" },
+      "pane-veloce": { icon: "🍞", bg: "linear-gradient(135deg, #ffedd5, #fed7aa)" },
+      "piadina-romagnola": { icon: "🫓", bg: "linear-gradient(135deg, #fef9c3, #fde68a)" },
+      "pan-brioche": { icon: "🥐", bg: "linear-gradient(135deg, #fef3c7, #fbcfe8)" },
+      "cornetti-sfogliati": { icon: "🥐", bg: "linear-gradient(135deg, #ffedd5, #fde68a)" },
+      "pancake-veloci": { icon: "🥞", bg: "linear-gradient(135deg, #fef9c3, #fdba74)" },
+      "crepes-dolci": { icon: "🥞", bg: "linear-gradient(135deg, #fefce8, #fed7aa)" },
+      "ciambellone-soffice": { icon: "🍩", bg: "linear-gradient(135deg, #ffedd5, #fde047)" },
+      "torta-mele": { icon: "🍎", bg: "linear-gradient(135deg, #fee2e2, #fde68a)" },
+      "panna-cotta": { icon: "🍮", bg: "linear-gradient(135deg, #f3f4f6, #fce7f3)" },
+      "mousse-cioccolato": { icon: "🍫", bg: "linear-gradient(135deg, #d6d3d1, #a8a29e)" },
+      "crema-nocciole": { icon: "🌰", bg: "linear-gradient(135deg, #d6d3d1, #fed7aa)" },
+      "sorbetto-limone": { icon: "🍧", bg: "linear-gradient(135deg, #fef9c3, #ecfccb)" },
+      "lemonade-limone": { icon: "🍋", bg: "linear-gradient(135deg, #fef9c3, #bbf7d0)" },
+      "hummus-ceci": { icon: "🥣", bg: "linear-gradient(135deg, #fef3c7, #d6d3d1)" },
+      "salsa-tonnata": { icon: "🐟", bg: "linear-gradient(135deg, #f3f4f6, #fed7aa)" },
+      "ragu-lenticchie": { icon: "🍲", bg: "linear-gradient(135deg, #fee2e2, #fed7aa)" },
+      "zucchine-trifolate": { icon: "🥒", bg: "linear-gradient(135deg, #dcfce7, #86efac)" },
+      peperonata: { icon: "🫑", bg: "linear-gradient(135deg, #fee2e2, #fde047)" },
+      "risotto-limone": { icon: "🍋", bg: "linear-gradient(135deg, #fef9c3, #fde047)" },
+      "risotto-mare": { icon: "🦐", bg: "linear-gradient(135deg, #dbeafe, #bae6fd)" },
+      "orata-varoma": { icon: "🐟", bg: "linear-gradient(135deg, #e0f2fe, #d1fae5)" },
+      "gamberi-curry": { icon: "🍤", bg: "linear-gradient(135deg, #fef3c7, #fdba74)" },
+      "scaloppine-funghi": { icon: "🥩", bg: "linear-gradient(135deg, #e7e5e4, #fed7aa)" },
+      "bocconcini-birra": { icon: "🍖", bg: "linear-gradient(135deg, #fef3c7, #d6d3d1)" },
+      "polpettone-vapore": { icon: "🍖", bg: "linear-gradient(135deg, #fee2e2, #fed7aa)" },
+      "cheesecake-fredda": { icon: "🍰", bg: "linear-gradient(135deg, #fce7f3, #fee2e2)" },
+      "creme-caramel": { icon: "🍮", bg: "linear-gradient(135deg, #fef3c7, #fbbf24)" },
+      "budino-cioccolato": { icon: "🍫", bg: "linear-gradient(135deg, #e7e5e4, #a8a29e)" },
+      "pasta-tonno-limone": { icon: "🍝", bg: "linear-gradient(135deg, #fef9c3, #bae6fd)" },
+      "penne-boscaiola": { icon: "🍝", bg: "linear-gradient(135deg, #fee2e2, #e7e5e4)" },
+      "vellutata-piselli": { icon: "🥣", bg: "linear-gradient(135deg, #dcfce7, #86efac)" },
+      "muffin-cioccolato": { icon: "🧁", bg: "linear-gradient(135deg, #fef3c7, #d6d3d1)" },
+      "smoothie-frutti-bosco": { icon: "🫐", bg: "linear-gradient(135deg, #ede9fe, #fbcfe8)" },
+      "grissini-olio": { icon: "🥖", bg: "linear-gradient(135deg, #fef3c7, #e5e7eb)" },
+      "succo-frutta": { icon: "🧃", bg: "linear-gradient(135deg, #ffedd5, #fde047)" },
+      panettone: { icon: "🎄", bg: "linear-gradient(135deg, #fef3c7, #fdba74)" },
+      "zuppa-curcuma": { icon: "🥣", bg: "linear-gradient(135deg, #fef9c3, #facc15)" },
+      coleslaw: { icon: "🥗", bg: "linear-gradient(135deg, #dcfce7, #fed7aa)" },
+      "peperoni-agrodolce": { icon: "🫑", bg: "linear-gradient(135deg, #fee2e2, #fde68a)" },
+      "insalata-pasta-salmone": { icon: "🍝", bg: "linear-gradient(135deg, #ffe4e6, #bae6fd)" },
+      "pastina-minestra": { icon: "🥣", bg: "linear-gradient(135deg, #fef3c7, #e5e7eb)" },
+      "insalata-orzo": { icon: "🥗", bg: "linear-gradient(135deg, #dcfce7, #fef3c7)" },
+      "couscous-vegetariano": { icon: "🍲", bg: "linear-gradient(135deg, #fef9c3, #bbf7d0)" },
+      "granita-menta": { icon: "🧊", bg: "linear-gradient(135deg, #ccfbf1, #6ee7b7)" },
+      "insalata-miglio-tonno": { icon: "🥗", bg: "linear-gradient(135deg, #fef3c7, #bae6fd)" },
+      "riso-gamberi-verdure": { icon: "🍤", bg: "linear-gradient(135deg, #dbeafe, #bbf7d0)" },
+      "frullato-cioccolato-banana": { icon: "🍌", bg: "linear-gradient(135deg, #fef9c3, #d6d3d1)" },
+      "succo-zenzero-miele": { icon: "🍋", bg: "linear-gradient(135deg, #fef9c3, #fde047)" },
+      "torta-della-nonna": { icon: "🥧", bg: "linear-gradient(135deg, #fef3c7, #fde68a)" },
+      "zuppa-farro-fagioli": { icon: "🍲", bg: "linear-gradient(135deg, #ffedd5, #d6d3d1)" },
+      "riso-integrale-tonno-carciofi": { icon: "🍚", bg: "linear-gradient(135deg, #dcfce7, #fed7aa)" }
+    };
+
+    function getPreviewStyle(recipe) {
+      if (recipePreviews[recipe.id]) return recipePreviews[recipe.id];
+      const def = categoryDefaults[recipe.category] || { icon: "🍽️", bg: "linear-gradient(135deg, #eef7f1, #d1fae5)" };
+      return { icon: def.icon, bg: def.bg };
+    }
+
+    // --- Smart Parser per importazione rapida da ricetteperbimby.it / Cookidoo ---
+    function parseIngredientLine(line) {
+      const clean = line.replace(/^[-•*\d.)\s]+/, "").trim();
+      if (!clean) return null;
+      const m = clean.match(/^(\d+(?:[.,]\d+)?)\s*(g|gr\.?|kg|ml|l|cl|dl|cucchiai|cucchiaio|cucchiaini|cucchiaino|pizzico|pizzichi|spicchio|spicchi|fette|fetta|pezzi|pezzo|bustina|bustine|filetti|filetto|foglie|mazzetto|ciuffo|rametto)?\b\s*(?:di\s+|d'\s*)?(.*)$/i);
+      if (m) {
+        const qty = parseFloat(m[1].replace(",", "."));
+        let unit = (m[2] || "").toLowerCase().replace(/\.$/, "");
+        if (unit === "gr") unit = "g";
+        const name = (m[3] || "").trim();
+        if (name) return { qty, unit, name };
+      }
+      return { qty: null, unit: "", name: clean };
+    }
+
+    function extractBadgesFromStep(text) {
+      const badges = [];
+      const lower = text.toLowerCase();
+      if (lower.includes("forno")) {
+        const tempM = text.match(/(\d{2,3})\s*°\s*c?/i);
+        const timeM = text.match(/(\d+(?:-\d+)?)\s*(?:min\.?|minuti)/i);
+        if (tempM) badges.push(`Forno ${tempM[1]}°C`);
+        if (timeM) badges.push(`${timeM[1]} min`);
+        return badges;
+      }
+      const secM = text.match(/(\d+)\s*(?:sec\.?|secondi)/i);
+      const minM = text.match(/(\d+(?:-\d+)?)\s*(?:min\.?|minuti)/i);
+      if (secM) badges.push(`${secM[1]} sec`);
+      else if (minM) badges.push(`${minM[1]} min`);
+
+      if (lower.includes("varoma")) {
+        badges.push("Varoma");
+      } else {
+        const tempM = text.match(/(\d{2,3})\s*°\s*c?/i);
+        if (tempM) badges.push(`${tempM[1]}°C`);
+      }
+
+      if (lower.includes("antiorario") || text.includes("↺")) {
+        badges.push("Antiorario");
+      }
+
+      if (lower.includes("spiga")) {
+        badges.push("Modalità Spiga");
+      } else if (lower.includes("vel. soft") || lower.includes("velocità soft") || lower.includes("vel. cucchiaio") || lower.includes("vel soft")) {
+        badges.push("Vel. Soft");
+      } else {
+        const velM = text.match(/(?:vel\.?|velocità)\s*(\d+(?:[.,]\d+)?)/i);
+        if (velM) badges.push(`Vel. ${velM[1]}`);
+      }
+      return badges;
+    }
+
+    function openImportModal() {
+      document.getElementById("importModal").classList.add("open");
+    }
+
+    function closeImportModal() {
+      document.getElementById("importModal").classList.remove("open");
+    }
+
+    function handleAddRecipe(ev) {
+      ev.preventDefault();
+      const title = document.getElementById("fTitle").value.trim();
+      const category = document.getElementById("fCategory").value;
+      const total = document.getElementById("fTotal").value.trim() || "30 min";
+      const baseServings = Math.max(1, parseInt(document.getElementById("fServings").value, 10) || 4);
+      const unit = document.getElementById("fUnit").value.trim() || "porzioni";
+      const rawIng = document.getElementById("fIngredients").value.split(/\r?\n/);
+      const rawSteps = document.getElementById("fSteps").value.split(/\r?\n/);
+      const tip = document.getElementById("fTip").value.trim();
+
+      const ingredients = rawIng.map(parseIngredientLine).filter(Boolean);
+      const steps = rawSteps
+        .map(line => line.replace(/^\d+[.)]\s*/, "").trim())
+        .filter(Boolean)
+        .map(text => ({ text, badges: extractBadgesFromStep(text) }));
+
+      if (!title || ingredients.length === 0 || steps.length === 0) {
+        showToast("Compila titolo, ingredienti e almeno un passaggio");
+        return;
+      }
+
+      const newRecipe = {
+        id: "custom-" + Date.now(),
+        isCustom: true,
+        category,
+        title,
+        prep: "10 min",
+        total,
+        difficulty: "Facile",
+        baseServings,
+        unit,
+        kcal: "Personalizzata",
+        tools: "Bimby TM6",
+        ingredients,
+        steps,
+        tip
+      };
+
+      customRecipes.unshift(newRecipe);
+      saveStorage("tm6_custom_recipes", customRecipes);
+      recipes = [...customRecipes.map(ricettaSicura), ...builtInRecipes];
+
+      document.getElementById("addRecipeForm").reset();
+      closeImportModal();
+      selectRecipe(0);
+      showToast("Ricetta importata e salvata! 🎉");
+    }
+
+    function deleteCustomRecipe(id) {
+      if (pendingDeleteId !== id) {
+        pendingDeleteId = id;
+        if (pendingDeleteTimer) clearTimeout(pendingDeleteTimer);
+        pendingDeleteTimer = setTimeout(() => {
+          pendingDeleteId = null;
+          if (!showCatalog) renderContent();
+        }, 4000);
+        renderContent();
+        showToast("Tocca di nuovo per confermare l'eliminazione");
+        return;
+      }
+      pendingDeleteId = null;
+      if (pendingDeleteTimer) clearTimeout(pendingDeleteTimer);
+      customRecipes = customRecipes.filter(r => r.id !== id);
+      saveStorage("tm6_custom_recipes", customRecipes);
+      recipes = [...customRecipes.map(ricettaSicura), ...builtInRecipes];
+      activeIndex = 0;
+      showCatalog = true;
+      renderTabs();
+      renderContent();
+      showToast("Ricetta eliminata");
+    }
+
+    async function shareAppLink() {
+      const shareData = {
+        title: "Il Mio Ricettario TM6",
+        text: "Ecco il mio ricettario interattivo per Bimby TM6:",
+        url: window.location.href
+      };
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+          return;
+        }
+        const ta = document.createElement("textarea");
+        ta.value = window.location.href;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Link dell'app copiato negli appunti! 🔗");
+      } catch (e) {
+        showToast("Condivisione annullata");
+      }
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        customRecipes,
+        favorites: Array.from(favorites),
+        userNotes
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "backup_ricettario_tm6.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Backup esportato! 📤");
+    }
+
+    function importBackupJSON(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.customRecipes)) {
+            const existingIds = new Set(customRecipes.map(r => r.id));
+            data.customRecipes.forEach(r => {
+              if (r && r.id && !existingIds.has(r.id)) {
+                customRecipes.push({ ...r, isCustom: true });
+              }
+            });
+            saveStorage("tm6_custom_recipes", customRecipes);
+            recipes = [...customRecipes.map(ricettaSicura), ...builtInRecipes];
+          }
+          if (Array.isArray(data.favorites)) {
+            data.favorites.forEach(id => favorites.add(id));
+            saveStorage("tm6_favorites", Array.from(favorites));
+          }
+          if (data.userNotes && typeof data.userNotes === "object") {
+            Object.assign(userNotes, data.userNotes);
+            saveStorage("tm6_notes", userNotes);
+          }
+          renderTabs();
+          renderContent();
+          closeImportModal();
+          showToast("Backup importato con successo! 📥");
+        } catch (err) {
+          showToast("File JSON non valido");
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = "";
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", currentTheme);
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.textContent = currentTheme === "dark" ? "☀️" : "🌙";
+    }
+
+    function toggleTheme() {
+      currentTheme = currentTheme === "dark" ? "light" : "dark";
+      saveStorage("tm6_theme", currentTheme);
+      applyTheme();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function toggleFavorite(id, ev) {
+      if (ev) ev.stopPropagation();
+      if (favorites.has(id)) {
+        favorites.delete(id);
+        showToast("Rimossa dai preferiti");
+      } else {
+        favorites.add(id);
+        showToast("Aggiunta ai preferiti ❤️");
+      }
+      saveStorage("tm6_favorites", Array.from(favorites));
+      if (showCatalog) renderCatalogResults();
+      else renderContent();
+    }
+
+    function saveRecipeNote(id, val) {
+      userNotes[id] = val;
+      saveStorage("tm6_notes", userNotes);
+      const status = document.getElementById("noteStatus");
+      if (status) status.textContent = "Nota salvata sul dispositivo ✓";
+    }
+
+    function toggleIngredientCheck(recipeId, idx) {
+      if (!checkedIngredients[recipeId]) checkedIngredients[recipeId] = new Set();
+      const set = checkedIngredients[recipeId];
+      if (set.has(idx)) set.delete(idx);
+      else set.add(idx);
+      const li = document.getElementById(`ing-row-${idx}`);
+      if (li) li.classList.toggle("done", set.has(idx));
+      const h = document.getElementById("ingTitle");
+      if (h) h.textContent = `Ingredienti (${set.size}/${recipes[activeIndex].ingredients.length})`;
+    }
+
+    function toggleIngredientsAccordion() {
+      ingredientsCollapsed = !ingredientsCollapsed;
+      renderContent();
+    }
+
+    function copyShoppingList() {
+      const r = recipes[activeIndex];
+      const factor = currentServings / r.baseServings;
+      const lines = [
+        `🛒 Lista spesa – ${r.title} (${currentServings} ${r.unit}):`,
+        ...r.ingredients.map(ing => {
+          const q = ing.qty !== null ? `${formatQty(ing.qty * factor)} ${ing.unit}`.trim() + " " : "";
+          return `- ${q}${ing.name}`;
+        })
+      ].join("\n");
+
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = lines;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Lista della spesa copiata! 🛒");
+      } catch (e) {
+        showToast("Impossibile copiare automaticamente");
+      }
+    }
+
+    function parseDurationMinutes(str) {
+      if (!str) return 999;
+      let total = 0;
+      const h = str.match(/(\d+)\s*h/);
+      const m = str.match(/(\d+)\s*min/);
+      if (h) total += parseInt(h[1], 10) * 60;
+      if (m) total += parseInt(m[1], 10);
+      return total || 999;
+    }
+
+    function toggleCatalogView() {
+      stopTimer();
+      showCatalog = !showCatalog;
+      renderContent();
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderContent();
+    }
+
+    function updateSearch(val) {
+      searchQuery = val;
+      renderCatalogResults();
+    }
+
+    function updateSort(val) {
+      sortBy = val;
+      renderCatalogResults();
+    }
+
+    function getFilteredRecipes() {
+      const q = searchQuery.trim().toLowerCase();
+      const list = recipes
+        .map((r, i) => ({ recipe: r, index: i, preview: getPreviewStyle(r) }))
+        .filter(({ recipe }) => {
+          let matchCat = false;
+          if (selectedCategory === "Tutte") matchCat = true;
+          else if (selectedCategory === "❤️ Preferiti") matchCat = favorites.has(recipe.id);
+          else if (selectedCategory === "⭐ Mie Ricette") matchCat = !!recipe.isCustom;
+          else matchCat = recipe.category === selectedCategory;
+
+          const matchSearch =
+            !q ||
+            recipe.title.toLowerCase().includes(q) ||
+            (recipe.category && recipe.category.toLowerCase().includes(q)) ||
+            recipe.ingredients.some(ing => ing.name.toLowerCase().includes(q));
+          return matchCat && matchSearch;
+        });
+
+      if (sortBy === "time") {
+        list.sort((a, b) => parseDurationMinutes(a.recipe.total) - parseDurationMinutes(b.recipe.total));
+      } else if (sortBy === "alpha") {
+        list.sort((a, b) => a.recipe.title.localeCompare(b.recipe.title, "it"));
+      }
+      return list;
+    }
+
+    function renderCatalogResults() {
+      const container = document.getElementById("catalogResults");
+      const countEl = document.getElementById("resultsCount");
+      if (!container) return;
+      const filtered = getFilteredRecipes();
+      if (countEl) {
+        countEl.innerHTML = `<span>${filtered.length} ${filtered.length === 1 ? "ricetta trovata" : "ricette trovate"}</span>
+          <a href="https://www.ricetteperbimby.it/" target="_blank" rel="noopener noreferrer" class="mini-btn">🌐 Cerca su ricetteperbimby.it ↗</a>`;
+      }
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px 10px;color:var(--muted);">Nessuna ricetta trovata con questi filtri.</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map(({ recipe: r, index: i, preview: p }) => {
+        const isFav = favorites.has(r.id);
+        return `
+          <div class="recipe-preview-card" onclick="selectRecipe(${i})">
+            <div class="recipe-preview-thumb" style="background: ${p.bg};">
+              <span>${p.icon}</span>
+              <button class="fav-btn" onclick="toggleFavorite('${r.id}', event)" title="Preferiti">${isFav ? "❤️" : "🤍"}</button>
+            </div>
+            <div class="recipe-preview-body">
+              <div>
+                <span class="cat-tag">${r.category || "Varie"}</span>
+                ${r.isCustom ? `<span class="custom-badge">Mia</span>` : ""}
+              </div>
+              <div class="recipe-preview-title">${r.title}</div>
+              <div class="recipe-preview-meta">⏱ ${r.total} · ${r.difficulty}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function isOvenStep(badges) {
+      return badges.some(b => {
+        const l = b.toLowerCase();
+        return l.includes("forno") || (/\d+\s*min/.test(l) && l.includes("°c"));
+      });
+    }
+
+    function parseStepSeconds(badges) {
+      for (const b of badges) {
+        const lower = b.toLowerCase();
+        if (lower.includes("riposo") || lower.includes("lievitazione")) continue;
+        const secMatch = lower.match(/(\d+)\s*sec/);
+        if (secMatch) return parseInt(secMatch[1], 10);
+        const minMatch = lower.match(/(\d+)(?:-\d+)?\s*min/);
+        if (minMatch) return parseInt(minMatch[1], 10) * 60;
+      }
+      return 0;
+    }
+
+    function parseTM6Dials(badges) {
+      if (isOvenStep(badges)) {
+        return { time: "—", temp: "—", speed: "—", isRev: false, ovenBadges: badges, extras: [] };
+      }
+      let time = "—", temp = "—", speed = "—", isRev = false;
+      const extras = [];
+      badges.forEach(b => {
+        const l = b.toLowerCase();
+        if (l.includes("antiorario")) {
+          isRev = true;
+        } else if (l.includes("°c") || l === "varoma") {
+          if (temp === "—") temp = b;
+          else extras.push(b);
+        } else if (l.startsWith("vel.") || l.includes("spiga")) {
+          speed = l.includes("spiga") ? "🌾 Spiga" : b;
+        } else if ((l.includes("sec") || l.includes("min")) && !l.includes("riposo") && !l.includes("lievitazione") && !l.includes("frittura")) {
+          if (time === "—") time = b;
+          else extras.push(b);
+        } else {
+          extras.push(b);
+        }
+      });
+      return { time, temp, speed: isRev && speed !== "—" ? `↺ ${speed}` : speed, isRev, ovenBadges: [], extras };
+    }
+
+    function formatTimer(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function playTimerBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [0, 0.25, 0.5].forEach(offset => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, ctx.currentTime + offset);
+          gain.gain.setValueAtTime(0.25, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset);
+          osc.stop(ctx.currentTime + offset + 0.19);
+        });
+      } catch (e) {}
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerRemaining = 0;
+      timerEndTime = 0;
+    }
+
+    function toggleTimer(seconds) {
+      const btn = document.getElementById("timerBtn");
+      if (timerInterval) {
+        stopTimer();
+        if (btn) {
+          btn.className = "timer-btn";
+          btn.textContent = `⏱ Avvia timer ${formatTimer(seconds)}`;
+        }
+        return;
+      }
+      timerEndTime = Date.now() + seconds * 1000;
+      timerRemaining = seconds;
+      if (btn) {
+        btn.className = "timer-btn running";
+        btn.textContent = `⏸ Ferma timer · ${formatTimer(timerRemaining)}`;
+      }
+      timerInterval = setInterval(() => {
+        timerRemaining = Math.max(0, Math.ceil((timerEndTime - Date.now()) / 1000));
+        const b = document.getElementById("timerBtn");
+        if (timerRemaining <= 0) {
+          stopTimer();
+          playTimerBeep();
+          if (b) {
+            b.className = "timer-btn done";
+            b.textContent = `🔔 Tempo scaduto! (riavvia)`;
+          }
+          if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 250]);
+          showToast("🔔 Timer scaduto!");
+        } else if (b) {
+          b.textContent = `⏸ Ferma timer · ${formatTimer(timerRemaining)}`;
+        }
+      }, 250);
+    }
+
+    async function toggleWakeLock() {
+      const btn = document.getElementById("wakeLockBtn");
+      try {
+        if (wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+          if (btn) {
+            btn.classList.remove("active");
+            btn.textContent = "Tieni lo schermo acceso";
+          }
+        } else if ("wakeLock" in navigator) {
+          wakeLock = await navigator.wakeLock.request("screen");
+          wakeLock.addEventListener("release", () => {
+            wakeLock = null;
+            const b = document.getElementById("wakeLockBtn");
+            if (b) {
+              b.classList.remove("active");
+              b.textContent = "Tieni lo schermo acceso";
+            }
+          });
+          if (btn) {
+            btn.classList.add("active");
+            btn.textContent = "Schermo attivo ✓";
+          }
+        } else if (btn) {
+          btn.textContent = "Non supportato dal browser";
+        }
+      } catch (e) {
+        if (btn) btn.textContent = "Schermo attivo non disponibile";
+      }
+    }
+
+    function restartRecipe() {
+      stopTimer();
+      const r = recipes[activeIndex];
+      checkedIngredients[r.id] = new Set();
+      currentStep = 0;
+      showAllSteps = false;
+      recipeCompleted = false;
+      renderContent();
+      showToast("Ricetta ricominciata dal passo 1");
+    }
+
+    function completeRecipe() {
+      stopTimer();
+      recipeCompleted = true;
+      renderContent();
+    }
+
+    function formatQty(val) {
+      if (val === null) return "";
+      const r = Math.round(val * 10) / 10;
+      return r % 1 === 0 ? r : r.toFixed(1).replace(".", ",");
+    }
+
+    function renderTabs() {
+      const sel = document.getElementById("recipeSelect");
+      sel.innerHTML = recipes.map((r, i) =>
+        `<option value="${i}" ${i === activeIndex ? "selected" : ""}>[${r.category}] ${r.title}</option>`
+      ).join("");
+    }
+
+    function selectRecipe(i) {
+      stopTimer();
+      activeIndex = i;
+      currentServings = recipes[i].baseServings;
+      currentStep = 0;
+      recipeCompleted = false;
+      ingredientsCollapsed = false;
+      showCatalog = false;
+      renderTabs();
+      renderContent();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function changeStep(delta) {
+      const total = recipes[activeIndex].steps.length;
+      const next = currentStep + delta;
+      if (next >= 0 && next < total) {
+        stopTimer();
+        currentStep = next;
+        recipeCompleted = false;
+        renderContent();
+      }
+    }
+
+    function toggleViewMode() {
+      showAllSteps = !showAllSteps;
+      renderContent();
+    }
+
+    function changeServings(delta) {
+      const next = currentServings + delta;
+      if (next >= 1 && next <= Math.ceil(recipes[activeIndex].baseServings * 1.5)) {
+        currentServings = next;
+        renderContent();
+      }
+    }
+
+    function getBadgeClass(b) {
+      const l = b.toLowerCase();
+      if (l.includes("forno")) return "badge oven";
+      if (b.includes("°C")) return "badge temp";
+      if (l.includes("antiorario")) return "badge rev";
+      return "badge";
+    }
+
+    function renderContent() {
+      const toggleBtn = document.getElementById("catalogToggleBtn");
+      const recipeSel = document.getElementById("recipeSelect");
+      if (toggleBtn) {
+        toggleBtn.textContent = showCatalog ? "Apri ricetta" : "← Catalogo";
+      }
+      if (recipeSel) {
+        recipeSel.classList.toggle("hidden", showCatalog);
+      }
+
+      if (showCatalog) {
+        const html = `
+          <div class="filter-panel">
+            <div class="search-sort-row">
+              <input
+                type="text"
+                class="search-input"
+                placeholder="🔍 Cerca titolo, categoria o ingrediente (es. zucchine)..."
+                value="${searchQuery.replace(/"/g, "&quot;")}"
+                oninput="updateSearch(this.value)"
+              />
+              <select class="sort-select" onchange="updateSort(this.value)">
+                <option value="default" ${sortBy === "default" ? "selected" : ""}>Ordine: Predefinito</option>
+                <option value="time" ${sortBy === "time" ? "selected" : ""}>⏱ Più veloci</option>
+                <option value="alpha" ${sortBy === "alpha" ? "selected" : ""}>🔤 A - Z</option>
+              </select>
+            </div>
+            <div class="category-chips">
+              ${categoryOrder.map(cat => `
+                <button class="chip ${cat === selectedCategory ? "active" : ""}" onclick="selectCategory('${cat}')">${cat}</button>
+              `).join("")}
+            </div>
+          </div>
+          <div class="results-count" id="resultsCount"></div>
+          <div class="catalog-grid" id="catalogResults"></div>
+        `;
+        document.getElementById("content").innerHTML = html;
+        renderCatalogResults();
+        return;
+      }
+
+      const r = recipes[activeIndex];
+      const p = getPreviewStyle(r);
+      const factor = currentServings / r.baseServings;
+      const isFav = favorites.has(r.id);
+      const checkedSet = checkedIngredients[r.id] || new Set();
+      const savedNote = userNotes[r.id] || "";
+
+      const html = `
+        <div class="card">
+          <div class="hero-banner" style="background: ${p.bg};">
+            <div class="hero-banner-left">
+              <div class="hero-banner-icon">${p.icon}</div>
+              <div class="hero-banner-badges">
+                <span class="hero-cat-pill">${r.category || "Varie"}${r.isCustom ? " · Mia Ricetta" : ""}</span>
+              </div>
+            </div>
+            <button class="hero-fav-btn" onclick="toggleFavorite('${r.id}')" title="Aggiungi ai preferiti">${isFav ? "❤️" : "🤍"}</button>
+          </div>
+          <div class="card-header-flex">
+            <h1 class="recipe-title" style="margin:0">${r.title}</h1>
+            ${r.isCustom ? `<button class="mini-btn danger" onclick="deleteCustomRecipe('${r.id}')">${pendingDeleteId === r.id ? "⚠️ Conferma elimina" : "🗑️ Elimina"}</button>` : ""}
+          </div>
+          <div class="meta" style="margin-top:8px">
+            <span>🕒 Prep: ${r.prep}</span>
+            <span>⏱ Totale: ${r.total}</span>
+            <span>👨‍🍳 ${r.difficulty}</span>
+            <span>🔥 ${r.kcal}</span>
+          </div>
+          <div class="meta" style="margin-bottom:6px">
+            <span>🛠 <strong>Accessori:</strong> ${r.tools}</span>
+          </div>
+          <div class="servings">
+            <strong>Porzioni (${r.unit}):</strong>
+            <button onclick="changeServings(-1)">-</button>
+            <span style="min-width:26px;text-align:center;font-weight:bold">${currentServings}</span>
+            <button onclick="changeServings(1)">+</button>
+          </div>
+          <div class="servings-hint">I tempi e le dosi parziali nei testi restano riferiti alla porzione base: con dosi diverse controlla la consistenza e la capienza del boccale.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-flex">
+            <h2 id="ingTitle">Ingredienti (${checkedSet.size}/${r.ingredients.length})</h2>
+            <div class="card-header-actions">
+              <button class="mini-btn" onclick="copyShoppingList()">🛒 Copia lista</button>
+              <button class="mini-btn" onclick="toggleIngredientsAccordion()">${ingredientsCollapsed ? "Mostra ▼" : "Nascondi ▲"}</button>
+            </div>
+          </div>
+          ${ingredientsCollapsed ? "" : `
+            <ul class="ingredients">
+              ${r.ingredients.map((ing, idx) => {
+                const isChecked = checkedSet.has(idx);
+                const q = ing.qty !== null ? `<strong>${formatQty(ing.qty * factor)} ${ing.unit}</strong> ` : "";
+                return `<li id="ing-row-${idx}" class="${isChecked ? "done" : ""}">
+                  <label class="ing-label">
+                    <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleIngredientCheck('${r.id}', ${idx})" />
+                    <span>${q}${ing.name}</span>
+                  </label>
+                </li>`;
+              }).join("")}
+            </ul>
+          `}
+        </div>
+
+        <div class="card">
+          <h2>Preparazione</h2>
+          ${showAllSteps ? `
+            <div class="step-counter">
+              <span>Tutti i ${r.steps.length} passaggi</span>
+              <button class="view-toggle" onclick="toggleViewMode()">Torna a schede singole</button>
+            </div>
+            ${r.steps.map((s, idx) => `
+              <div class="step" onclick="this.classList.toggle('done')">
+                <div class="step-header">
+                  <div class="step-num">${idx + 1}</div>
+                  <div class="step-text">${s.text}</div>
+                </div>
+                ${s.badges.length ? `<div class="badges">${s.badges.map(b => `<span class="${getBadgeClass(b)}">${b}</span>`).join("")}</div>` : ""}
+              </div>
+            `).join("")}
+          ` : `
+            ${(() => {
+              const step = r.steps[currentStep];
+              const dials = parseTM6Dials(step.badges);
+              const timerSec = parseStepSeconds(step.badges);
+              const isLast = currentStep === r.steps.length - 1;
+              return `
+                <div class="step-counter">
+                  <span>Passo ${currentStep + 1} di ${r.steps.length}</span>
+                  <button class="view-toggle" onclick="toggleViewMode()">Vedi tutti</button>
+                </div>
+                <div class="step-progress-bar">
+                  <div class="step-progress-fill" style="width: ${((currentStep + 1) / r.steps.length) * 100}%"></div>
+                </div>
+                <div class="step-card-active">
+                  <div class="step-text">${step.text}</div>
+                  ${(dials.time !== "—" || dials.temp !== "—" || dials.speed !== "—") ? `
+                    <div class="tm6-dials">
+                      <div class="tm6-dial">
+                        <div class="tm6-dial-label">⏱ Tempo</div>
+                        <div class="tm6-dial-val">${dials.time}</div>
+                      </div>
+                      <div class="tm6-dial ${dials.temp !== "—" ? "temp-box" : ""}">
+                        <div class="tm6-dial-label">🌡️ Temp.</div>
+                        <div class="tm6-dial-val">${dials.temp}</div>
+                      </div>
+                      <div class="tm6-dial ${dials.isRev ? "rev-box" : ""}">
+                        <div class="tm6-dial-label">🔪 Velocità</div>
+                        <div class="tm6-dial-val">${dials.speed}</div>
+                      </div>
+                    </div>
+                    ${dials.isRev ? `<div class="rev-legend">↺ = Senso antiorario attivo</div>` : ""}
+                  ` : ""}
+                  ${dials.ovenBadges.length ? `
+                    <div class="oven-box">🔥 Cottura in forno: ${dials.ovenBadges.join(" · ")}</div>
+                  ` : ""}
+                  ${dials.extras.length ? `<div class="badges">${dials.extras.map(b => `<span class="${getBadgeClass(b)}">${b}</span>`).join("")}</div>` : ""}
+                  ${timerSec > 0 ? `<button id="timerBtn" class="timer-btn" onclick="toggleTimer(${timerSec})">⏱ Avvia timer ${formatTimer(timerSec)}</button>` : ""}
+                </div>
+                ${recipeCompleted ? `
+                  <div class="completion-banner">
+                    <h3>🎉 Ricetta completata!</h3>
+                    <p>Buon appetito con <strong>${r.title}</strong>.</p>
+                    <div class="completion-actions">
+                      <button class="mini-btn" onclick="restartRecipe()">🔄 Ricomincia</button>
+                      <button class="mini-btn" onclick="toggleCatalogView()">← Torna al catalogo</button>
+                    </div>
+                  </div>
+                ` : ""}
+                <div class="step-nav">
+                  <button onclick="changeStep(-1)" ${currentStep === 0 ? "disabled" : ""}>← Indietro</button>
+                  ${isLast
+                    ? `<button class="primary" onclick="completeRecipe()">Completato ✓</button>`
+                    : `<button class="primary" onclick="changeStep(1)">Avanti →</button>`
+                  }
+                </div>
+                <div class="utility-bar">
+                  <button id="wakeLockBtn" class="utility-btn ${wakeLock ? "active" : ""}" onclick="toggleWakeLock()">${wakeLock ? "Schermo attivo ✓" : "Tieni lo schermo acceso"}</button>
+                  <button class="utility-btn" onclick="restartRecipe()">Ricomincia</button>
+                </div>
+              `;
+            })()}
+          `}
+          ${r.tip ? `<div class="note-box"><strong>💡 Consiglio:</strong> ${r.tip}</div>` : ""}
+        </div>
+
+        <div class="card">
+          <h2>📝 Le mie note personali</h2>
+          <textarea
+            class="user-note-area"
+            placeholder="Scrivi qui le tue modifiche, tempi o appunti personali per questa ricetta..."
+            oninput="saveRecipeNote('${r.id}', this.value)"
+          >${savedNote.replace(/</g, "&lt;")}</textarea>
+          <div class="user-note-status" id="noteStatus">${savedNote ? "Nota salvata sul dispositivo ✓" : "Salvataggio automatico in locale"}</div>
+        </div>
+      `;
+      document.getElementById("content").innerHTML = html;
+      const tb = document.getElementById("timerBtn");
+      if (tb && timerInterval) {
+        tb.className = "timer-btn running";
+        tb.textContent = `⏸ Ferma timer · ${formatTimer(timerRemaining)}`;
+      }
+    }
+
+    applyTheme();
+    renderTabs();
+    renderContent();
+  </script>
+</body>
+</html>
