@@ -198,6 +198,22 @@
     .photo-fallback-label.hidden { display: none; }
     .fav-btn {
       position: absolute; top: 8px; right: 8px; z-index: 2;
+      width: 32px; height: 32px; border-radius: 50%;
+      border: none; background: rgba(255,255,255,0.9);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+      transition: transform 0.12s ease;
+    }
+    .fav-btn:active { transform: scale(1.18); }
+    .recipe-preview-body {
+      padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .recipe-preview-title {
+      font-size: 0.92rem; font-weight: 700; color: var(--text); line-height: 1.25;
+    }
+    .recipe-preview-meta {
+      font-size: 0.78rem; color: var(--muted);
+    }
     .hero-banner {
       width: 100%; height: 185px; border-radius: 12px; margin-bottom: 14px;
       display: flex; align-items: flex-end; justify-content: space-between;
@@ -535,6 +551,49 @@
         copia l'elenco degli ingredienti e i passaggi e incollali qui sotto. L'app riconosce automaticamente <strong>quantità</strong> e <strong>parametri TM6</strong> (es. <em>10 min. 100° antiorario vel. 1</em>, <em>Spiga</em>, <em>Varoma</em>, <em>Forno</em>).
       </div>
       <form id="addRecipeForm" onsubmit="handleAddRecipe(event)">
+        <div class="form-group">
+          <label for="fTitle">Titolo della ricetta *</label>
+          <input type="text" id="fTitle" required placeholder="Es. Risotto alla crema di scampi" />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fCategory">Categoria</label>
+            <select id="fCategory">
+              <option value="Primi">Primi</option>
+              <option value="Pesce">Pesce</option>
+              <option value="Carne">Carne</option>
+              <option value="Zuppe e Vellutate">Zuppe e Vellutate</option>
+              <option value="Contorni">Contorni</option>
+              <option value="Lievitati">Lievitati</option>
+              <option value="Dolci">Dolci</option>
+              <option value="Dolci al cucchiaio">Dolci al cucchiaio</option>
+              <option value="Basi e Salse">Basi e Salse</option>
+              <option value="Bevande">Bevande</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fTotal">Tempo totale</label>
+            <input type="text" id="fTotal" value="30 min" placeholder="Es. 35 min" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fServings">Porzioni base</label>
+            <input type="number" id="fServings" min="1" value="4" />
+          </div>
+          <div class="form-group">
+            <label for="fUnit">Unità porzioni</label>
+            <input type="text" id="fUnit" value="porzioni" placeholder="porzioni, pezzi, fette..." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fIngredients">Ingredienti (uno per riga) *</label>
+          <textarea id="fIngredients" required placeholder="320 g di riso Carnaroli&#10;50 g di cipolla&#10;700 g di acqua&#10;1 cucchiaino di sale"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="fSteps">Preparazione (un passaggio per riga) *</label>
+          <textarea id="fSteps" required placeholder="Mettere la cipolla nel boccale e tritare 5 sec. vel. 5.&#10;Aggiungere l'olio e insaporire 3 min. 120° vel. 1.&#10;Unire il riso e cuocere 14 min. 100° antiorario vel. 1."></textarea>
+        </div>
         <div class="form-group">
           <label for="fImageUrl">URL Foto o percorso locale (opzionale)</label>
           <input type="text" id="fImageUrl" placeholder="Es. https://... oppure img/mia-ricetta.jpg" />
@@ -3681,7 +3740,7 @@
       const raw = document.getElementById("photoUrlInput").value.trim();
       const safe = sanitizeImageUrl(raw);
       if (raw && !safe) {
-        showToast("Inserisci un URL https:// validissimo o img/nome.jpg");
+        showToast("Inserisci un URL https:// valido o img/nome.jpg");
         return;
       }
       if (safe) {
