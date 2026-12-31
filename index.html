@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#00994c" />
-  <meta name="description" content="Ricettario personale interattivo per Bimby TM6 con 87 ricette, passaggi a schede, timer integrato e ricalcolo porzioni." />
+  <meta name="description" content="Ricettario personale interattivo per Bimby TM6 con 90 ricette, passaggi a schede, timer integrato e ricalcolo porzioni." />
   <meta property="og:title" content="🍲 Il Mio Ricettario TM6" />
-  <meta property="og:description" content="87 ricette per Bimby TM6 con passaggi a schede, quadranti Tempo/Temp/Velocità, timer acustico e ricalcolo porzioni." />
+  <meta property="og:description" content="90 ricette per Bimby TM6 con passaggi a schede, quadranti Tempo/Temp/Velocità, timer acustico e ricalcolo porzioni." />
   <meta property="og:type" content="website" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -168,52 +168,82 @@
       transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.12);
     }
     .recipe-preview-thumb {
-      width: 100%; height: 96px; display: flex; align-items: center;
-      justify-content: center; font-size: 2.5rem; position: relative;
+      width: 100%; height: 128px; display: flex; align-items: center;
+      justify-content: center; position: relative; overflow: hidden;
+      background: var(--card-soft);
     }
+    .photo-loading::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,0.28) 50%, transparent 80%);
+      animation: photoShimmer 1.3s infinite;
+      pointer-events: none;
+    }
+    @keyframes photoShimmer {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(100%); }
+    }
+    .recipe-photo-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; display: block; opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .recipe-photo-img.loaded { opacity: 1; }
+    .photo-fallback-label {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.5px;
+      text-transform: uppercase; color: rgba(31,41,55,0.68);
+      background: rgba(255,255,255,0.72); padding: 4px 10px;
+      border-radius: 999px; backdrop-filter: blur(2px);
+      text-align: center; max-width: 85%;
+    }
+    .photo-fallback-label.hidden { display: none; }
     .fav-btn {
-      position: absolute; top: 8px; right: 8px;
-      width: 32px; height: 32px; border-radius: 50%;
-      border: none; background: rgba(255,255,255,0.88);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1rem; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.15);
-      transition: transform 0.12s ease;
-    }
-    .fav-btn:active { transform: scale(1.18); }
-    .recipe-preview-body {
-      padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px;
-    }
-    .recipe-preview-title {
-      font-size: 0.92rem; font-weight: 700; color: var(--text); line-height: 1.25;
-    }
-    .recipe-preview-meta {
-      font-size: 0.78rem; color: var(--muted);
-    }
+      position: absolute; top: 8px; right: 8px; z-index: 2;
     .hero-banner {
-      width: 100%; min-height: 92px; border-radius: 12px; margin-bottom: 14px;
-      padding: 14px 16px; display: flex; align-items: center;
-      justify-content: space-between; gap: 12px; position: relative;
+      width: 100%; height: 185px; border-radius: 12px; margin-bottom: 14px;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      padding: 12px 14px; position: relative; overflow: hidden;
     }
-    .hero-banner-left {
-      display: flex; align-items: center; gap: 12px;
-    }
-    .hero-banner-icon {
-      font-size: 2.8rem; line-height: 1;
+    .hero-scrim {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(to top, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.12) 55%, rgba(0,0,0,0.18) 100%);
     }
     .hero-banner-badges {
-      display: flex; flex-direction: column; gap: 6px;
+      position: relative; z-index: 2;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
     }
     .hero-cat-pill {
       display: inline-block; font-size: 0.75rem; font-weight: 700;
-      background: rgba(255,255,255,0.88); color: #1f2933;
-      padding: 3px 9px; border-radius: 20px; width: fit-content;
+      background: rgba(255,255,255,0.92); color: #1f2933;
+      padding: 4px 10px; border-radius: 20px; width: fit-content;
+    }
+    .hero-photo-btn {
+      position: relative; z-index: 2;
+      border: 1px solid rgba(255,255,255,0.55); border-radius: 20px;
+      background: rgba(17,24,39,0.65); color: #fff;
+      padding: 6px 11px; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; backdrop-filter: blur(4px);
     }
     .hero-fav-btn {
-      width: 40px; height: 40px; border-radius: 50%; border: none;
-      background: rgba(255,255,255,0.9); font-size: 1.25rem;
+      position: absolute; top: 10px; right: 10px; z-index: 2;
+      width: 38px; height: 38px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.92); font-size: 1.2rem;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12); flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18); flex-shrink: 0;
     }
+    .photo-preview-box {
+      width: 100%; height: 170px; border-radius: 12px; overflow: hidden;
+      position: relative; margin-bottom: 12px; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      background: var(--card-soft);
+    }
+    .photo-search-links {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .toggle-row {
+      display: flex; align-items: center; gap: 8px; font-size: 0.85rem;
+      margin-top: 10px; cursor: pointer; color: var(--text);
+    }
+    .toggle-row input { width: 17px; height: 17px; accent-color: var(--primary); }
     main { max-width: 720px; margin: 16px auto; padding: 0 14px; }
     .card {
       background: var(--card); border-radius: 14px; padding: 18px;
@@ -506,47 +536,8 @@
       </div>
       <form id="addRecipeForm" onsubmit="handleAddRecipe(event)">
         <div class="form-group">
-          <label for="fTitle">Titolo della ricetta *</label>
-          <input type="text" id="fTitle" required placeholder="Es. Risotto alla crema di scampi" />
-        </div>
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="fCategory">Categoria</label>
-            <select id="fCategory">
-              <option value="Primi">Primi</option>
-              <option value="Pesce">Pesce</option>
-              <option value="Carne">Carne</option>
-              <option value="Zuppe e Vellutate">Zuppe e Vellutate</option>
-              <option value="Contorni">Contorni</option>
-              <option value="Lievitati">Lievitati</option>
-              <option value="Dolci">Dolci</option>
-              <option value="Dolci al cucchiaio">Dolci al cucchiaio</option>
-              <option value="Basi e Salse">Basi e Salse</option>
-              <option value="Bevande">Bevande</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="fTotal">Tempo totale</label>
-            <input type="text" id="fTotal" value="30 min" placeholder="Es. 35 min" />
-          </div>
-        </div>
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="fServings">Porzioni base</label>
-            <input type="number" id="fServings" min="1" value="4" />
-          </div>
-          <div class="form-group">
-            <label for="fUnit">Unità porzioni</label>
-            <input type="text" id="fUnit" value="porzioni" placeholder="porzioni, pezzi, fette..." />
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="fIngredients">Ingredienti (uno per riga) *</label>
-          <textarea id="fIngredients" required placeholder="320 g di riso Carnaroli&#10;50 g di cipolla&#10;700 g di acqua&#10;1 cucchiaino di sale"></textarea>
-        </div>
-        <div class="form-group">
-          <label for="fSteps">Preparazione (un passaggio per riga) *</label>
-          <textarea id="fSteps" required placeholder="Mettere la cipolla nel boccale e tritare 5 sec. vel. 5.&#10;Aggiungere l'olio e insaporire 3 min. 120° vel. 1.&#10;Unire il riso e cuocere 14 min. 100° antiorario vel. 1."></textarea>
+          <label for="fImageUrl">URL Foto o percorso locale (opzionale)</label>
+          <input type="text" id="fImageUrl" placeholder="Es. https://... oppure img/mia-ricetta.jpg" />
         </div>
         <div class="form-group">
           <label for="fTip">Consiglio / Fonte (opzionale)</label>
@@ -559,14 +550,42 @@
       </form>
 
       <div class="backup-section">
-        <h3>📦 Backup e Condivisione</h3>
+        <h3>📦 Backup, Foto e Condivisione</h3>
         <div class="backup-actions">
           <button type="button" class="mini-btn" onclick="shareAppLink()">🔗 Condividi link app</button>
+          <button type="button" class="mini-btn" onclick="refreshOnlinePhotos()">🔄 Ricarica foto online</button>
           <button type="button" class="mini-btn" onclick="exportBackupJSON()">📤 Esporta ricette e note (JSON)</button>
           <button type="button" class="mini-btn" onclick="document.getElementById('importJsonInput').click()">📥 Importa backup (JSON)</button>
           <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
         </div>
+        <label class="toggle-row">
+          <input type="checkbox" id="localImgToggle" onchange="toggleLocalImgFolder(this.checked)" />
+          <span>Usa prima le foto locali nella cartella <code>img/&lt;id&gt;.jpg</code> (per GitHub Pages / offline)</span>
+        </label>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Cambia Foto Ricetta -->
+  <div id="photoModal" class="modal-backdrop" onclick="if(event.target === this) closePhotoModal()">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-header">
+        <h2>📷 Foto della ricetta</h2>
+        <button class="close-modal" onclick="closePhotoModal()" title="Chiudi">×</button>
+      </div>
+      <div class="photo-preview-box" id="photoModalPreview"></div>
+      <div class="import-tip" id="photoModalHint" style="margin-bottom:10px;"></div>
+      <div class="photo-search-links" id="photoSearchLinks"></div>
+      <form onsubmit="saveCustomPhoto(event)">
+        <div class="form-group">
+          <label for="photoUrlInput">URL diretto immagine o percorso locale</label>
+          <input type="text" id="photoUrlInput" placeholder="https://... oppure img/risotto.jpg" oninput="updatePhotoModalLivePreview(this.value)" />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="resetCustomPhoto()">↺ Ripristina automatica</button>
+          <button type="submit" class="btn-primary">💾 Salva foto</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2973,6 +2992,84 @@
           { text: "A fine cottura unire il tonno sgocciolato e il prezzemolo tritato, mescolare delicatamente e lasciar riposare 2 minuti.", badges: ["Riposo 2 min"] }
         ],
         tip: "Controlla i minuti indicati sulla confezione del tuo riso integrale (alcune varietà parboiled cuociono in 18-20 minuti)."
+      },
+      {
+        id: "bevanda-frutta-secca",
+        category: "Bevande",
+        title: "Bevanda di frutta secca (base universale)",
+        prep: "5 min",
+        total: "10 min (+ ammollo)",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "bicchieri",
+        kcal: "~130 kcal / bicchiere",
+        tools: "Bottiglia di vetro, sacchetto filtrante per latti vegetali (o canovaccio di cotone pulito)",
+        ingredients: [
+          { qty: 100, unit: "g", name: "frutta secca a scelta (mandorle pelate o con buccia, nocciole tostate o noci)" },
+          { qty: 900, unit: "g", name: "acqua fredda (800 g più corposa, 1000 g più leggera)" },
+          { qty: 1, unit: "pizzico", name: "sale fino" },
+          { qty: 2, unit: "", name: "datteri denocciolati (opzionale, o 1-2 cucchiai di sciroppo d'acero, miele o zucchero)" },
+          { qty: 0.5, unit: "cucchiaino", name: "estratto di vaniglia o pizzico di cannella (opzionale)" }
+        ],
+        steps: [
+          { text: "Mettere la frutta secca in una ciotola coperta d'acqua fredda per 8-12 ore (tutta la notte), poi scolare e sciacquare bene sotto acqua corrente.", badges: ["Riposo 8-12 h"] },
+          { text: "Mettere nel boccale la frutta secca scolata, 200 g di acqua (presa dal totale) e gli eventuali datteri. Frullare portando gradualmente da Vel. 5 a Vel. 10 nei primi 5 secondi.", badges: ["1 min", "Vel. 10"] },
+          { text: "Riunire sul fondo con la spatola, aggiungere i restanti 700 g di acqua, il pizzico di sale e l'eventuale aroma. Emulsionare.", badges: ["1 min", "Vel. 10"] },
+          { text: "Filtrare versando nel sacchetto filtrante (o canovaccio pulito) sopra un colino e strizzare bene la polpa per estrarre tutto il liquido.", badges: [] },
+          { text: "Travasa in una bottiglia di vetro pulita e conserva in frigorifero per 3-4 giorni, agitando bene prima di versarla.", badges: [] }
+        ],
+        tip: "Formula d'oro: 10% frutta secca / 90% acqua. Non buttare la polpa avanzata (okara): usala in torte, muffin o pancake oppure essiccala in forno ventilato a 100°C per 45-60 min per ricavare una farina."
+      },
+      {
+        id: "bevanda-nocciole-cacao",
+        category: "Bevande",
+        title: "Bevanda nocciole e cacao",
+        prep: "5 min",
+        total: "10 min (+ ammollo)",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "bicchieri",
+        kcal: "~175 kcal / bicchiere",
+        tools: "Bottiglia di vetro, sacchetto filtrante o canovaccio di cotone pulito",
+        ingredients: [
+          { qty: 100, unit: "g", name: "nocciole tostate (ammollate 6-8 ore e scolate)" },
+          { qty: 850, unit: "g", name: "acqua" },
+          { qty: 20, unit: "g", name: "cacao amaro in polvere" },
+          { qty: 30, unit: "g", name: "zucchero di canna (o 3-4 datteri denocciolati)" },
+          { qty: 1, unit: "pizzico", name: "sale fino" }
+        ],
+        steps: [
+          { text: "Mettere nel boccale le nocciole scolate, 200 g di acqua (presa dal totale), il cacao, lo zucchero (o i datteri) e il sale. Frullare.", badges: ["1 min", "Vel. 10"] },
+          { text: "Aggiungere i restanti 650 g di acqua e frullare ancora.", badges: ["1 min", "Vel. 10"] },
+          { text: "Filtrare con il sacchetto filtrante o il canovaccio pulito strizzando bene la polpa.", badges: [] },
+          { text: "(Opzionale) Per berla calda subito, rimettere la bevanda filtrata nel boccale pulito e scaldare.", badges: ["6 min", "70°C", "Vel. 3"] }
+        ],
+        tip: "Perfetta sia fredda (in frigo 3-4 giorni, agitando prima di servire) sia calda tipo cioccolata leggera al gusto gianduia."
+      },
+      {
+        id: "latte-anacardi-vaniglia",
+        category: "Bevande",
+        title: "Latte di anacardi e vaniglia (senza filtraggio)",
+        prep: "5 min",
+        total: "5 min (+ ammollo)",
+        difficulty: "Facile",
+        baseServings: 4,
+        unit: "bicchieri",
+        kcal: "~145 kcal / bicchiere",
+        tools: "Bottiglia di vetro (nessun filtro necessario)",
+        ingredients: [
+          { qty: 80, unit: "g", name: "anacardi al naturale (non salati, non tostati), ammollati 4 ore e scolati" },
+          { qty: 800, unit: "g", name: "acqua fredda" },
+          { qty: 2, unit: "", name: "datteri denocciolati (o 1 cucchiaio di sciroppo d'acero)" },
+          { qty: 0.5, unit: "cucchiaino", name: "estratto di vaniglia" },
+          { qty: 1, unit: "pizzico", name: "sale fino" }
+        ],
+        steps: [
+          { text: "Mettere tutti gli ingredienti nel boccale con metà dell'acqua (400 g) e frullare.", badges: ["90 sec", "Vel. 10"] },
+          { text: "Aggiungere la restante acqua (400 g) e amalgamare.", badges: ["30 sec", "Vel. 8"] },
+          { text: "Versare direttamente in bottiglia: è subito pronto, cremoso e senza bisogno di filtraggio.", badges: [] }
+        ],
+        tip: "Gli anacardi non lasciano residui ed è la bevanda vegetale che monta meglio per il cappuccino (con montalatte o farfalla TM6). Si conserva in frigorifero 3-4 giorni."
       }
     ];
 
@@ -2992,10 +3089,21 @@
 
     // Ripulisce le ricette inserite a mano o importate: nessun codice HTML nella pagina.
     const pulisci = v => String(v ?? "").replace(/</g, "‹").replace(/>/g, "›").replace(/"/g, "”");
+    function sanitizeImageUrl(raw) {
+      const s = String(raw ?? "").trim();
+      if (!s || /[<>"'\s]/.test(s)) return "";
+      if (/^https?:\/\//i.test(s)) return s;
+      if (/^img\/[\w.-]+\.(?:jpe?g|png|webp|avif)$/i.test(s)) return s;
+      return "";
+    }
+    function escAttr(v) {
+      return String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
     function ricettaSicura(r) {
       const out = {
         id: String(r.id).replace(/[^\w-]/g, ""), isCustom: true,
         baseServings: Math.max(1, Number(r.baseServings) || 4),
+        imageUrl: sanitizeImageUrl(r.imageUrl || ""),
         ingredients: (r.ingredients || []).map(i => ({ qty: i.qty === null ? null : Number(i.qty) || 0, unit: pulisci(i.unit), name: pulisci(i.name) })),
         steps: (r.steps || []).map(x => ({ text: pulisci(x.text), badges: (x.badges || []).map(pulisci) }))
       };
@@ -3022,6 +3130,16 @@
     let toastTimeout = null;
     let pendingDeleteId = null;
     let pendingDeleteTimer = null;
+
+    const PHOTO_CACHE_KEY = "tm6_photo_cache_v1";
+    const PHOTO_TTL_HIT_MS = 30 * 24 * 60 * 60 * 1000;
+    const PHOTO_TTL_MISS_MS = 24 * 60 * 60 * 1000;
+    let customPhotos = loadStorage("tm6_custom_photos", {});
+    let photoCache = loadStorage(PHOTO_CACHE_KEY, {});
+    let useLocalImgFolder = !!loadStorage("tm6_use_local_img", false);
+    const failedUrls = new Set();
+    let activePhotoRecipeId = null;
+    let photoRunId = 0;
 
     const checkedIngredients = {};
     const favorites = new Set(loadStorage("tm6_favorites", []));
@@ -3144,13 +3262,471 @@
       "succo-zenzero-miele": { icon: "🍋", bg: "linear-gradient(135deg, #fef9c3, #fde047)" },
       "torta-della-nonna": { icon: "🥧", bg: "linear-gradient(135deg, #fef3c7, #fde68a)" },
       "zuppa-farro-fagioli": { icon: "🍲", bg: "linear-gradient(135deg, #ffedd5, #d6d3d1)" },
-      "riso-integrale-tonno-carciofi": { icon: "🍚", bg: "linear-gradient(135deg, #dcfce7, #fed7aa)" }
+      "riso-integrale-tonno-carciofi": { icon: "🍚", bg: "linear-gradient(135deg, #dcfce7, #fed7aa)" },
+      "bevanda-frutta-secca": { icon: "🥛", bg: "linear-gradient(135deg, #fef3c7, #e7e5e4)" },
+      "bevanda-nocciole-cacao": { icon: "🌰", bg: "linear-gradient(135deg, #d6d3d1, #a8a29e)" },
+      "latte-anacardi-vaniglia": { icon: "🥤", bg: "linear-gradient(135deg, #fefce8, #fde68a)" }
     };
 
     function getPreviewStyle(recipe) {
       if (recipePreviews[recipe.id]) return recipePreviews[recipe.id];
       const def = categoryDefaults[recipe.category] || { icon: "🍽️", bg: "linear-gradient(135deg, #eef7f1, #d1fae5)" };
       return { icon: def.icon, bg: def.bg };
+    }
+
+    // Mappatura verificata su Wikipedia Italia (wiki) e fallback descrittivo su Wikimedia Commons (commons)
+    const recipePhotoQueries = {
+      risotto: { wiki: "Risotto", commons: "risotto parmigiano" },
+      crescia: { wiki: "Pizza di Pasqua", commons: "pizza di pasqua crescia formaggio" },
+      castagnole: { wiki: "Castagnole (dolce)", commons: "castagnole carnevale" },
+      "castagnole-ricotta": { wiki: null, commons: "castagnole ricotta" },
+      besciamella: { wiki: "Besciamella", commons: "bechamel sauce" },
+      ragu: { wiki: "Ragù", commons: "ragu bolognese sauce" },
+      pizza: { wiki: "Pizza", commons: "pizza margherita italian" },
+      margherita: { wiki: "Torta margherita", commons: "torta margherita cake" },
+      "pasta-uovo": { wiki: "Pasta all'uovo", commons: "fresh egg pasta tagliatelle" },
+      "pure-patate": { wiki: "Purè", commons: "mashed potatoes puree" },
+      tiramisu: { wiki: "Tiramisù", commons: "tiramisu dessert" },
+      "dado-vegetale": { wiki: "Dado (cucina)", commons: "bouillon cube vegetable stock" },
+      "gelato-fragola": { wiki: null, commons: "strawberry ice cream scoop" },
+      "crema-pasticcera": { wiki: "Crema pasticcera", commons: "crema pasticcera pastry cream" },
+      "pesto-genovese": { wiki: "Pesto alla genovese", commons: "pesto genovese basil" },
+      "vellutata-zucca": { wiki: null, commons: "pumpkin soup bowl" },
+      "crostata-marmellata": { wiki: "Crostata", commons: "crostata marmellata jam tart" },
+      "torta-cioccolato": { wiki: null, commons: "dark chocolate cake slice" },
+      "parmigiana-melanzane": { wiki: "Parmigiana di melanzane", commons: "parmigiana di melanzane" },
+      "brodo-vegetale": { wiki: "Brodo", commons: "vegetable broth soup" },
+      maionese: { wiki: "Maionese", commons: "mayonnaise sauce bowl" },
+      "sugo-pomodoro": { wiki: "Salsa di pomodoro", commons: "tomato basil sauce" },
+      "risotto-funghi": { wiki: null, commons: "risotto funghi porcini" },
+      "risotto-zafferano": { wiki: "Risotto alla milanese", commons: "risotto alla milanese saffron" },
+      "risotto-zucchine": { wiki: null, commons: "risotto zucchini courgette" },
+      carbonara: { wiki: "Pasta alla carbonara", commons: "spaghetti carbonara" },
+      "lasagne-bolognese": { wiki: "Lasagne alla bolognese", commons: "lasagne alla bolognese" },
+      "gnocchi-patate": { wiki: "Gnocchi", commons: "gnocchi patate" },
+      "pasta-e-fagioli": { wiki: "Pasta e fagioli", commons: "pasta e fagioli soup" },
+      "minestrone-verdure": { wiki: "Minestrone", commons: "minestrone vegetable soup" },
+      "polpette-sugo": { wiki: "Polpette", commons: "meatballs tomato sauce polpette" },
+      "pollo-limone": { wiki: null, commons: "lemon chicken dish" },
+      "spezzatino-patate": { wiki: "Spezzatino", commons: "beef stew potatoes spezzatino" },
+      "arista-latte": { wiki: "Arista (cucina)", commons: "roast pork loin slice" },
+      "salmone-varoma": { wiki: null, commons: "steamed salmon vegetables plate" },
+      "focaccia-genovese": { wiki: "Focaccia", commons: "focaccia genovese" },
+      "pane-veloce": { wiki: "Pane", commons: "homemade rustic bread loaf" },
+      "piadina-romagnola": { wiki: "Piadina romagnola", commons: "piadina romagnola" },
+      "pan-brioche": { wiki: "Brioche", commons: "brioche loaf sliced" },
+      "cornetti-sfogliati": { wiki: "Cornetto (pasticceria)", commons: "cornetto croissant italian" },
+      "pancake-veloci": { wiki: "Pancake", commons: "pancakes stack syrup" },
+      "crepes-dolci": { wiki: "Crespella", commons: "sweet crepes plate" },
+      "ciambellone-soffice": { wiki: "Ciambellone", commons: "ciambellone cake" },
+      "torta-mele": { wiki: "Torta di mele", commons: "apple cake torta di mele" },
+      "panna-cotta": { wiki: "Panna cotta", commons: "panna cotta berry sauce" },
+      "mousse-cioccolato": { wiki: "Mousse", commons: "chocolate mousse cup" },
+      "crema-nocciole": { wiki: "Crema gianduia", commons: "chocolate hazelnut spread jar" },
+      "sorbetto-limone": { wiki: "Sorbetto", commons: "lemon sorbet glass" },
+      "lemonade-limone": { wiki: "Limonata", commons: "fresh lemonade glass lemon" },
+      "hummus-ceci": { wiki: "Hummus", commons: "hummus chickpea dip" },
+      "salsa-tonnata": { wiki: "Vitello tonnato", commons: "vitello tonnato" },
+      "ragu-lenticchie": { wiki: null, commons: "lentil bolognese pasta sauce" },
+      "zucchine-trifolate": { wiki: null, commons: "sauteed zucchini slices" },
+      peperonata: { wiki: "Peperonata", commons: "peperonata bell peppers" },
+      "risotto-limone": { wiki: null, commons: "lemon risotto dish" },
+      "risotto-mare": { wiki: null, commons: "seafood risotto frutti di mare" },
+      "orata-varoma": { wiki: null, commons: "sea bream fillet potatoes dish" },
+      "gamberi-curry": { wiki: null, commons: "shrimp curry coconut milk" },
+      "scaloppine-funghi": { wiki: "Scaloppina", commons: "mushroom veal scaloppine" },
+      "bocconcini-birra": { wiki: null, commons: "pork stew beer sauce" },
+      "polpettone-vapore": { wiki: "Polpettone", commons: "stuffed meatloaf sliced" },
+      "cheesecake-fredda": { wiki: "Cheesecake", commons: "berry cheesecake slice" },
+      "creme-caramel": { wiki: "Crème caramel", commons: "creme caramel flan" },
+      "budino-cioccolato": { wiki: null, commons: "chocolate pudding cup" },
+      "pasta-tonno-limone": { wiki: null, commons: "tuna pasta penne" },
+      "penne-boscaiola": { wiki: null, commons: "pasta boscaiola mushrooms" },
+      "vellutata-piselli": { wiki: null, commons: "green pea soup bowl" },
+      "muffin-cioccolato": { wiki: "Muffin", commons: "chocolate chip muffin" },
+      "smoothie-frutti-bosco": { wiki: null, commons: "berry smoothie glass" },
+      "grissini-olio": { wiki: "Grissino", commons: "grissini breadsticks" },
+      "succo-frutta": { wiki: "Succo di frutta", commons: "peach fruit juice glass" },
+      panettone: { wiki: "Panettone", commons: "panettone slice" },
+      "zuppa-curcuma": { wiki: null, commons: "turmeric vegetable soup bowl" },
+      coleslaw: { wiki: "Coleslaw", commons: "coleslaw salad bowl" },
+      "peperoni-agrodolce": { wiki: null, commons: "sweet sour bell peppers" },
+      "insalata-pasta-salmone": { wiki: null, commons: "pasta salad salmon" },
+      "pastina-minestra": { wiki: "Pasta minuta", commons: "pastina broth soup" },
+      "insalata-orzo": { wiki: null, commons: "barley salad tomatoes" },
+      "couscous-vegetariano": { wiki: "Couscous", commons: "vegetable couscous bowl" },
+      "granita-menta": { wiki: null, commons: "mint granita glass" },
+      "insalata-miglio-tonno": { wiki: null, commons: "millet salad bowl" },
+      "riso-gamberi-verdure": { wiki: null, commons: "rice shrimp vegetables dish" },
+      "frullato-cioccolato-banana": { wiki: null, commons: "chocolate banana smoothie" },
+      "succo-zenzero-miele": { wiki: null, commons: "ginger lemon honey drink" },
+      "torta-della-nonna": { wiki: "Torta della nonna", commons: "torta della nonna pine nuts" },
+      "zuppa-farro-fagioli": { wiki: null, commons: "farro bean soup bowl" },
+      "riso-integrale-tonno-carciofi": { wiki: null, commons: "brown rice tuna dish" },
+      "bevanda-frutta-secca": { wiki: "Latte di mandorla", commons: "almond milk bottle glass" },
+      "bevanda-nocciole-cacao": { wiki: null, commons: "hazelnut chocolate milk drink" },
+      "latte-anacardi-vaniglia": { wiki: null, commons: "cashew milk glass" }
+    };
+
+    function getCachedOnlineUrl(id) {
+      const entry = photoCache[id];
+      if (!entry || !entry.url) return "";
+      if (failedUrls.has(entry.url)) return "";
+      return sanitizeImageUrl(entry.url);
+    }
+
+    function getPhotoSourceInfo(recipe) {
+      const custom = sanitizeImageUrl(customPhotos[recipe.id] || "");
+      const embedded = sanitizeImageUrl(recipe.imageUrl || "");
+      const cached = getCachedOnlineUrl(recipe.id);
+      if (custom && !failedUrls.has(custom)) {
+        return { url: custom, fallback: cached, source: "custom" };
+      }
+      if (embedded && !failedUrls.has(embedded)) {
+        return { url: embedded, fallback: cached, source: "custom" };
+      }
+      if (useLocalImgFolder) {
+        const localUrl = `img/${recipe.id}.jpg`;
+        if (!failedUrls.has(localUrl)) {
+          return { url: localUrl, fallback: cached, source: "local" };
+        }
+      }
+      if (cached) {
+        return { url: cached, fallback: "", source: photoCache[recipe.id]?.src || "wiki" };
+      }
+      return { url: "", fallback: "", source: "none" };
+    }
+
+    function isCacheFresh(id) {
+      const entry = photoCache[id];
+      if (!entry) return false;
+      const age = Date.now() - (entry.ts || 0);
+      return entry.url ? age < PHOTO_TTL_HIT_MS : age < PHOTO_TTL_MISS_MS;
+    }
+
+    function renderPhotoInner(recipe, extraClass = "") {
+      const info = getPhotoSourceInfo(recipe);
+      const isPending = !info.url && !isCacheFresh(recipe.id);
+      const labelHtml = `<span class="photo-fallback-label${info.url ? " hidden" : ""}">${recipe.category || "Ricetta"}</span>`;
+      if (!info.url) {
+        return `${labelHtml}`;
+      }
+      const fbAttr = info.fallback ? ` data-fallback-url="${escAttr(info.fallback)}"` : "";
+      return `${labelHtml}<img class="recipe-photo-img ${extraClass}" src="${escAttr(info.url)}" alt="${escAttr(recipe.title)}" loading="lazy" decoding="async"${fbAttr} onload="onPhotoLoad(this)" onerror="onPhotoError(this)" />`;
+    }
+
+    function onPhotoLoad(imgEl) {
+      imgEl.classList.add("loaded");
+      const wrap = imgEl.parentElement;
+      if (wrap) {
+        wrap.classList.remove("photo-loading");
+        const lbl = wrap.querySelector(".photo-fallback-label");
+        if (lbl) lbl.classList.add("hidden");
+      }
+    }
+
+    function onPhotoError(imgEl) {
+      const badSrc = imgEl.getAttribute("src") || "";
+      if (badSrc) failedUrls.add(badSrc);
+      const fb = imgEl.getAttribute("data-fallback-url");
+      if (fb && !failedUrls.has(fb)) {
+        imgEl.removeAttribute("data-fallback-url");
+        imgEl.src = fb;
+        return;
+      }
+      const wrap = imgEl.parentElement;
+      imgEl.remove();
+      if (wrap) {
+        wrap.classList.remove("photo-loading");
+        const lbl = wrap.querySelector(".photo-fallback-label");
+        if (lbl) lbl.classList.remove("hidden");
+      }
+    }
+
+    function applyPhotoToDom(recipeId) {
+      const recipe = recipes.find(r => r.id === recipeId);
+      if (!recipe) return;
+      const info = getPhotoSourceInfo(recipe);
+      document.querySelectorAll(`[data-photo-id="${recipeId}"]`).forEach(wrap => {
+        if (!info.url) {
+          wrap.classList.remove("photo-loading");
+          const lbl = wrap.querySelector(".photo-fallback-label");
+          if (lbl) lbl.classList.remove("hidden");
+          return;
+        }
+        let img = wrap.querySelector("img.recipe-photo-img");
+        if (!img) {
+          img = document.createElement("img");
+          img.className = "recipe-photo-img";
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.alt = recipe.title;
+          img.onload = () => onPhotoLoad(img);
+          img.onerror = () => onPhotoError(img);
+          wrap.appendChild(img);
+        }
+        if (info.fallback) img.setAttribute("data-fallback-url", info.fallback);
+        else img.removeAttribute("data-fallback-url");
+        if (img.getAttribute("src") !== info.url) {
+          img.classList.remove("loaded");
+          img.src = info.url;
+        }
+      });
+    }
+
+    function isBadCommonsFile(title, info) {
+      if (!info || !info.mime || !/^image\/(?:jpeg|png|webp)$/i.test(info.mime)) return true;
+      if (/(?:logo|icon|map|flag|diagram|coat[_\s]of[_\s]arms|signature|stamp|poster|book|menu|drawing|sketch)/i.test(title)) return true;
+      if (info.width && info.height) {
+        if (info.width < 250 || info.height < 180) return true;
+        const ratio = info.width / info.height;
+        if (ratio > 2.6 || ratio < 0.45) return true;
+      }
+      return false;
+    }
+
+    async function fetchWikiBatch(titles) {
+      const params = new URLSearchParams({
+        action: "query",
+        prop: "pageimages",
+        piprop: "thumbnail",
+        pithumbsize: "500",
+        redirects: "1",
+        format: "json",
+        formatversion: "2",
+        origin: "*",
+        titles: titles.join("|")
+      });
+      const res = await fetch(`https://it.wikipedia.org/w/api.php?${params.toString()}`);
+      if (!res.ok) return {};
+      const data = await res.json();
+      const query = data.query || {};
+      const normMap = {};
+      (query.normalized || []).forEach(n => { normMap[n.from] = n.to; });
+      const redirMap = {};
+      (query.redirects || []).forEach(rd => { redirMap[rd.from] = rd.to; });
+      const pageThumbs = {};
+      (query.pages || []).forEach(p => {
+        if (p && p.title && p.thumbnail && p.thumbnail.source) {
+          pageThumbs[p.title] = p.thumbnail.source;
+        }
+      });
+      const result = {};
+      titles.forEach(t => {
+        let cur = normMap[t] || t;
+        let guard = 0;
+        while (redirMap[cur] && guard++ < 6) cur = redirMap[cur];
+        if (pageThumbs[cur]) result[t] = pageThumbs[cur];
+      });
+      return result;
+    }
+
+    async function fetchCommonsPhoto(searchTerm) {
+      const params = new URLSearchParams({
+        action: "query",
+        generator: "search",
+        gsrnamespace: "6",
+        gsrlimit: "5",
+        gsrsearch: `filetype:bitmap ${searchTerm}`,
+        prop: "imageinfo",
+        iiprop: "url|mime|size",
+        iiurlwidth: "500",
+        format: "json",
+        formatversion: "2",
+        origin: "*"
+      });
+      const res = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`);
+      if (!res.ok) return "";
+      const data = await res.json();
+      const pages = ((data.query || {}).pages || []).slice().sort((a, b) => (a.index || 0) - (b.index || 0));
+      for (const p of pages) {
+        const ii = (p.imageinfo || [])[0];
+        if (!isBadCommonsFile(p.title || "", ii)) {
+          return sanitizeImageUrl(ii.thumburl || ii.url || "");
+        }
+      }
+      return "";
+    }
+
+    async function fetchSingleCommonsAndApply(recipe, myRun) {
+      if (myRun !== photoRunId) return;
+      const q = (recipePhotoQueries[recipe.id] && recipePhotoQueries[recipe.id].commons) || recipe.title;
+      try {
+        const url = await fetchCommonsPhoto(q);
+        if (myRun !== photoRunId) return;
+        photoCache[recipe.id] = { url: url || "", ts: Date.now(), src: url ? "commons" : "miss" };
+        applyPhotoToDom(recipe.id);
+      } catch (e) {
+        if (myRun !== photoRunId) return;
+        document.querySelectorAll(`[data-photo-id="${recipe.id}"]`).forEach(el => el.classList.remove("photo-loading"));
+      }
+    }
+
+    async function prioritizeRecipePhoto(recipeId) {
+      const recipe = recipes.find(r => r.id === recipeId);
+      if (!recipe) return;
+      const info = getPhotoSourceInfo(recipe);
+      if (info.url || isCacheFresh(recipeId)) return;
+      const myRun = photoRunId;
+      const mapping = recipePhotoQueries[recipeId];
+      try {
+        if (mapping && mapping.wiki) {
+          const thumbs = await fetchWikiBatch([mapping.wiki]);
+          if (thumbs[mapping.wiki]) {
+            photoCache[recipeId] = { url: thumbs[mapping.wiki], ts: Date.now(), src: "wiki" };
+            saveStorage(PHOTO_CACHE_KEY, photoCache);
+            applyPhotoToDom(recipeId);
+            return;
+          }
+        }
+        await fetchSingleCommonsAndApply(recipe, myRun);
+        saveStorage(PHOTO_CACHE_KEY, photoCache);
+      } catch (e) {}
+    }
+
+    async function loadMissingPhotos(forceAll = false) {
+      const myRun = ++photoRunId;
+      const pending = recipes.filter(r => {
+        if (!forceAll && (sanitizeImageUrl(customPhotos[r.id] || "") || sanitizeImageUrl(r.imageUrl || ""))) return false;
+        return forceAll || !isCacheFresh(r.id);
+      });
+      if (pending.length === 0) return;
+
+      // 1) Batch sequenziali su Wikipedia Italia (massimo 25 titoli per chiamata)
+      const wikiRecipes = pending.filter(r => recipePhotoQueries[r.id] && recipePhotoQueries[r.id].wiki);
+      const uniqueTitles = Array.from(new Set(wikiRecipes.map(r => recipePhotoQueries[r.id].wiki)));
+      const foundWikiUrls = {};
+
+      for (let i = 0; i < uniqueTitles.length; i += 25) {
+        if (myRun !== photoRunId) return;
+        const batch = uniqueTitles.slice(i, i + 25);
+        try {
+          const thumbs = await fetchWikiBatch(batch);
+          Object.assign(foundWikiUrls, thumbs);
+        } catch (e) {}
+        wikiRecipes.forEach(r => {
+          const t = recipePhotoQueries[r.id].wiki;
+          if (foundWikiUrls[t]) {
+            photoCache[r.id] = { url: foundWikiUrls[t], ts: Date.now(), src: "wiki" };
+            applyPhotoToDom(r.id);
+          }
+        });
+        saveStorage(PHOTO_CACHE_KEY, photoCache);
+        await new Promise(res => setTimeout(res, 120));
+      }
+
+      // 2) Fallback sequenziale su Wikimedia Commons per le ricette senza miniatura Wikipedia
+      const commonsQueue = pending.filter(r => !(photoCache[r.id] && photoCache[r.id].url && isCacheFresh(r.id)));
+      for (let i = 0; i < commonsQueue.length; i++) {
+        if (myRun !== photoRunId) return;
+        const r = commonsQueue[i];
+        if (photoCache[r.id] && photoCache[r.id].url && isCacheFresh(r.id)) continue;
+        await fetchSingleCommonsAndApply(r, myRun);
+        if ((i + 1) % 4 === 0 || i === commonsQueue.length - 1) {
+          saveStorage(PHOTO_CACHE_KEY, photoCache);
+        }
+        await new Promise(res => setTimeout(res, 140));
+      }
+    }
+
+    function openPhotoModal(recipeId) {
+      const recipe = recipes.find(r => r.id === recipeId);
+      if (!recipe) return;
+      activePhotoRecipeId = recipeId;
+      const p = getPreviewStyle(recipe);
+      const currentUrl = sanitizeImageUrl(customPhotos[recipeId] || recipe.imageUrl || "");
+      const input = document.getElementById("photoUrlInput");
+      const preview = document.getElementById("photoModalPreview");
+      const hint = document.getElementById("photoModalHint");
+      const links = document.getElementById("photoSearchLinks");
+      if (input) input.value = currentUrl;
+      if (preview) {
+        preview.style.background = p.bg;
+        preview.innerHTML = renderPhotoInner(recipe);
+      }
+      if (hint) {
+        hint.innerHTML = `Cerca una foto reale di <strong>${escAttr(recipe.title)}</strong>, copiane l'<em>indirizzo immagine</em> e incollalo qui sotto — oppure inserisci il percorso locale <code>img/${escAttr(recipeId)}.jpg</code> se carichi i file su GitHub Pages.`;
+      }
+      if (links) {
+        const q = encodeURIComponent(recipe.title + " ricetta");
+        const qc = encodeURIComponent(recipe.title);
+        links.innerHTML = `
+          <a href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener noreferrer" class="mini-btn">🔍 Google Immagini ↗</a>
+          <a href="https://commons.wikimedia.org/w/index.php?search=${qc}&title=Special:MediaSearch&type=image" target="_blank" rel="noopener noreferrer" class="mini-btn">🌐 Wikimedia Commons ↗</a>
+        `;
+      }
+      document.getElementById("photoModal").classList.add("open");
+    }
+
+    function closePhotoModal() {
+      activePhotoRecipeId = null;
+      document.getElementById("photoModal").classList.remove("open");
+    }
+
+    function updatePhotoModalLivePreview(val) {
+      const preview = document.getElementById("photoModalPreview");
+      if (!preview || !activePhotoRecipeId) return;
+      const safe = sanitizeImageUrl(val);
+      if (!safe) {
+        const recipe = recipes.find(r => r.id === activePhotoRecipeId);
+        preview.innerHTML = `<span class="photo-fallback-label">${recipe ? recipe.category : "Anteprima"}</span>`;
+        return;
+      }
+      preview.innerHTML = `<span class="photo-fallback-label hidden">Anteprima non valida</span><img class="recipe-photo-img" src="${escAttr(safe)}" alt="Anteprima" onload="onPhotoLoad(this)" onerror="onPhotoError(this)" />`;
+    }
+
+    function saveCustomPhoto(ev) {
+      ev.preventDefault();
+      if (!activePhotoRecipeId) return;
+      const raw = document.getElementById("photoUrlInput").value.trim();
+      const safe = sanitizeImageUrl(raw);
+      if (raw && !safe) {
+        showToast("Inserisci un URL https:// validissimo o img/nome.jpg");
+        return;
+      }
+      if (safe) {
+        failedUrls.delete(safe);
+        customPhotos[activePhotoRecipeId] = safe;
+        showToast("Foto personalizzata salvata! 📷");
+      } else {
+        delete customPhotos[activePhotoRecipeId];
+        showToast("Foto ripristinata");
+      }
+      saveStorage("tm6_custom_photos", customPhotos);
+      const id = activePhotoRecipeId;
+      closePhotoModal();
+      renderContent();
+      applyPhotoToDom(id);
+    }
+
+    function resetCustomPhoto() {
+      if (!activePhotoRecipeId) return;
+      const id = activePhotoRecipeId;
+      delete customPhotos[id];
+      delete photoCache[id];
+      saveStorage("tm6_custom_photos", customPhotos);
+      saveStorage(PHOTO_CACHE_KEY, photoCache);
+      closePhotoModal();
+      renderContent();
+      prioritizeRecipePhoto(id);
+      showToast("Foto automatica ripristinata 🔄");
+    }
+
+    function toggleLocalImgFolder(enabled) {
+      useLocalImgFolder = !!enabled;
+      saveStorage("tm6_use_local_img", useLocalImgFolder);
+      failedUrls.clear();
+      renderContent();
+      showToast(useLocalImgFolder ? "Modalità cartella locale img/ attiva" : "Foto automatiche online attive");
+    }
+
+    function refreshOnlinePhotos() {
+      photoCache = {};
+      failedUrls.clear();
+      saveStorage(PHOTO_CACHE_KEY, photoCache);
+      renderContent();
+      loadMissingPhotos(true);
+      showToast("Ricerca foto reali avviata... 🔄");
     }
 
     // --- Smart Parser per importazione rapida da ricetteperbimby.it / Cookidoo ---
@@ -3222,6 +3798,7 @@
       const unit = document.getElementById("fUnit").value.trim() || "porzioni";
       const rawIng = document.getElementById("fIngredients").value.split(/\r?\n/);
       const rawSteps = document.getElementById("fSteps").value.split(/\r?\n/);
+      const imageUrl = sanitizeImageUrl(document.getElementById("fImageUrl").value);
       const tip = document.getElementById("fTip").value.trim();
 
       const ingredients = rawIng.map(parseIngredientLine).filter(Boolean);
@@ -3245,6 +3822,7 @@
         difficulty: "Facile",
         baseServings,
         unit,
+        imageUrl,
         kcal: "Personalizzata",
         tools: "Bimby TM6",
         ingredients,
@@ -3259,6 +3837,7 @@
       document.getElementById("addRecipeForm").reset();
       closeImportModal();
       selectRecipe(0);
+      if (!imageUrl) prioritizeRecipePhoto(newRecipe.id);
       showToast("Ricetta importata e salvata! 🎉");
     }
 
@@ -3316,6 +3895,7 @@
       const payload = {
         exportedAt: new Date().toISOString(),
         customRecipes,
+        customPhotos,
         favorites: Array.from(favorites),
         userNotes
       };
@@ -3351,6 +3931,13 @@
           if (Array.isArray(data.favorites)) {
             data.favorites.forEach(id => favorites.add(id));
             saveStorage("tm6_favorites", Array.from(favorites));
+          }
+          if (data.customPhotos && typeof data.customPhotos === "object") {
+            Object.entries(data.customPhotos).forEach(([k, v]) => {
+              const safe = sanitizeImageUrl(v);
+              if (safe) customPhotos[k] = safe;
+            });
+            saveStorage("tm6_custom_photos", customPhotos);
           }
           if (data.userNotes && typeof data.userNotes === "object") {
             Object.assign(userNotes, data.userNotes);
@@ -3526,10 +4113,12 @@
       }
       container.innerHTML = filtered.map(({ recipe: r, index: i, preview: p }) => {
         const isFav = favorites.has(r.id);
+        const info = getPhotoSourceInfo(r);
+        const loadingCls = !info.url && !isCacheFresh(r.id) ? " photo-loading" : "";
         return `
           <div class="recipe-preview-card" onclick="selectRecipe(${i})">
-            <div class="recipe-preview-thumb" style="background: ${p.bg};">
-              <span>${p.icon}</span>
+            <div class="recipe-preview-thumb${loadingCls}" data-photo-id="${r.id}" style="background: ${p.bg};">
+              ${renderPhotoInner(r)}
               <button class="fav-btn" onclick="toggleFavorite('${r.id}', event)" title="Preferiti">${isFav ? "❤️" : "🤍"}</button>
             </div>
             <div class="recipe-preview-body">
@@ -3730,6 +4319,7 @@
       showCatalog = false;
       renderTabs();
       renderContent();
+      prioritizeRecipePhoto(recipes[i].id);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -3815,13 +4405,13 @@
 
       const html = `
         <div class="card">
-          <div class="hero-banner" style="background: ${p.bg};">
-            <div class="hero-banner-left">
-              <div class="hero-banner-icon">${p.icon}</div>
-              <div class="hero-banner-badges">
-                <span class="hero-cat-pill">${r.category || "Varie"}${r.isCustom ? " · Mia Ricetta" : ""}</span>
-              </div>
+          <div class="hero-banner${!getPhotoSourceInfo(r).url && !isCacheFresh(r.id) ? " photo-loading" : ""}" data-photo-id="${r.id}" style="background: ${p.bg};">
+            ${renderPhotoInner(r)}
+            <div class="hero-scrim"></div>
+            <div class="hero-banner-badges">
+              <span class="hero-cat-pill">${r.category || "Varie"}${r.isCustom ? " · Mia Ricetta" : ""}</span>
             </div>
+            <button class="hero-photo-btn" onclick="openPhotoModal('${r.id}')" title="Cambia foto ricetta">📷 Cambia foto</button>
             <button class="hero-fav-btn" onclick="toggleFavorite('${r.id}')" title="Aggiungi ai preferiti">${isFav ? "❤️" : "🤍"}</button>
           </div>
           <div class="card-header-flex">
@@ -3971,8 +4561,11 @@
     }
 
     applyTheme();
+    const localToggleEl = document.getElementById("localImgToggle");
+    if (localToggleEl) localToggleEl.checked = useLocalImgFolder;
     renderTabs();
     renderContent();
+    loadMissingPhotos();
   </script>
 </body>
 </html>
